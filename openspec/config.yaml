@@ -1,4 +1,4 @@
-schema: spec-driven
+schema: shared-specs-only
 
 context: |
   This folder is exclusively for shared, cross-cutting specifications that
