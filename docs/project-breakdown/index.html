@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Project breakdown</title>
+  <style>:root{color-scheme:dark;font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#0b1120;color:#e5edf8;font-size:15px}
+*{box-sizing:border-box}
+body{margin:0}
+.masthead{padding:32px 32px 22px;display:flex;align-items:center;justify-content:space-between;gap:24px;border-bottom:1px solid #293549;background:linear-gradient(115deg,#182339,#0b1120)}
+h1{font-size:clamp(24px,3vw,36px);margin:7px 0;letter-spacing:-.03em;overflow-wrap:anywhere}
+h2{font-size:22px;line-height:1.3;overflow-wrap:anywhere}
+h3{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:#9eb0ca;margin:24px 0 8px}
+.eyebrow{font-size:10px;font-weight:750;letter-spacing:.18em;color:#a6b5cd;margin:0}
+.subtitle,.caption,footer{color:#97a9c2;font-size:13px;line-height:1.7}
+.subtitle{margin:0}
+.summary{white-space:nowrap;display:flex;gap:20px;align-items:center}
+.summary strong{font-size:25px;color:#eaf1ff;display:block}
+.summary span{font-size:12px;color:#a2b3cd}
+main{padding:20px 24px}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+button,.file-button{font:inherit;font-size:12px;font-weight:650;color:#dce7f8;background:#1a293e;border:1px solid #3c4c65;border-radius:7px;padding:9px 13px;cursor:pointer;text-decoration:none}
+button:hover,.file-button:hover{background:#293c57}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,a:focus-visible,.file-button:focus-within{outline:2px solid #fff;outline-offset:3px}
+.toolbar a{margin-left:auto;font-size:12px;color:#b5caff}
+#import{width:1px;height:1px;opacity:0;position:absolute}
+.toolbar:has(#import:focus-visible) .file-button{outline:2px solid white;outline-offset:3px}
+#notice{display:none;margin-top:14px;padding:12px 15px;border:1px solid #5b6d8b;border-radius:8px;color:#e5edf8;font-size:13px;overflow-wrap:anywhere}
+#notice.visible{display:block}
+#notice.warning{border-color:#c49c50;background:#33291b}
+.legend{display:flex;gap:20px;flex-wrap:wrap;padding:22px 2px 18px;font-size:12px;color:#becce0}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.swatch{width:10px;height:10px;border-radius:3px;display:inline-block}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:18px;align-items:start}
+.map{min-width:0;border:1px solid #2a384e;border-radius:12px;overflow:hidden;background:#101929}
+.map-scroll{overflow:auto;max-height:76vh}
+#graph{display:block}
+.wave-background{fill:#151f31;stroke:#26344a}
+.wave-heading{fill:#eff5ff;font-size:16px;font-weight:700}
+.wave-count{fill:#9eb1cd;font-size:11px}
+.edge{fill:none;stroke:#8191ac;stroke-width:1.5;opacity:.5;pointer-events:none}
+.edge.focused{stroke:#dbe8ff;stroke-width:2.5;opacity:1}
+.edge.dimmed{opacity:.06}
+.chunk{cursor:pointer;transition:opacity .15s}
+.chunk .card{fill:#172438;stroke-width:1.7}
+.chunk:hover .card,.chunk:focus .card{stroke-width:3}
+.chunk:focus{outline:none}
+.chunk:focus-visible .card{stroke:white;stroke-width:3}
+.chunk.selected .card{stroke:white;stroke-width:3}
+.chunk.dimmed{opacity:.17}
+.chunk-title{fill:#f1f5ff;font-size:12px;font-weight:600;pointer-events:none}
+.chunk-category{fill:#98abc5;font-size:9px;pointer-events:none}
+.chunk-state{font-size:9px;font-weight:750;letter-spacing:1px;pointer-events:none}
+.chunk-state.ready{fill:#96d6ff}.chunk-state.complete{fill:#8aebbd}.chunk-state.blocked{fill:#a1acc0}
+.caption{margin:0;padding:12px 18px;border-top:1px solid #29364b}
+.details{border:1px solid #34425a;background:#131e30;border-radius:12px;padding:22px;max-height:82vh;overflow:auto;position:sticky;top:15px}
+.details p,.details li{font-size:13px;line-height:1.7;color:#c1cee1;white-space:pre-wrap;overflow-wrap:anywhere}
+.details ul{padding-left:17px}
+.details a{color:#bdceff;font-size:12px}
+.relation-button{border:0;background:none;color:#b9cdf5;padding:0;text-align:left;font-size:12px;font-weight:500;line-height:1.6}
+.relation-button:hover{text-decoration:underline;background:none}
+.state-badge{display:inline-block;font-size:10px;border:1px solid #536a85;border-radius:20px;padding:4px 9px;margin:0 6px 6px 0}
+.state-badge.ready{color:#96d6ff}.state-badge.complete{color:#8aebbd}
+.action{width:100%;margin-top:16px}
+.hint{font-size:11px!important;color:#9aacbf!important}
+footer{padding:20px 2px 0;font-size:11px}
+@media(max-width:1000px){.workspace{grid-template-columns:minmax(0,1fr)}.details{position:static;max-height:none}.masthead{align-items:flex-start;flex-direction:column}.summary{gap:28px}.toolbar a{margin-left:0}main{padding:16px}.masthead{padding:24px}}
+@media(prefers-reduced-motion:reduce){.chunk{transition:none}}
+</style>
+</head>
+<body>
+  <header class="masthead">
+    <div><p class="eyebrow">PROJECT BREAKDOWN / DEPENDENCY MAP</p><h1 id="project-title">Project map</h1>
+    <p class="subtitle">From independent foundations to final integration.</p></div>
+    <div class="summary" id="summary" aria-live="polite"></div>
+  </header>
+  <main>
+    <nav class="toolbar" aria-label="Graph and progress controls">
+      <button id="clear-focus" type="button">Show entire graph</button>
+      <button id="export" type="button">Export progress</button>
+      <button id="recover" type="button" hidden>Download preserved progress</button>
+      <label class="file-button" for="import">Import progress</label>
+      <input id="import" type="file" accept=".json,application/json">
+      <a href="overview.md">Project overview</a>
+    </nav>
+    <div id="notice" role="status" aria-live="polite"></div>
+    <div id="legend" class="legend" aria-label="Work categories"></div>
+    <div class="workspace">
+      <section class="map" aria-label="Dependency graph">
+        <div class="map-scroll" tabindex="0" aria-label="Scrollable left-to-right graph">
+          <svg id="graph" role="group" aria-label="Project chunks grouped in dependency waves"></svg>
+        </div>
+        <p class="caption">Arrows point from prerequisite to dependent. Waves show dependency-independent parallel potential, not staffing capacity or waiting gates.</p>
+      </section>
+      <aside class="details" id="details" aria-label="Selected chunk details">
+        <p class="eyebrow">EXPLORE THE MAP</p><h2>Select a chunk</h2>
+        <p>See every prerequisite and everything it unlocks. Unrelated branches will fade into the background.</p>
+      </aside>
+    </div>
+    <footer>Progress stays in this browser when storage is available. Export JSON to back it up or resume with an agent. This page does not update project documents.</footer>
+  </main>
+  <script type="application/json" id="project-data">{"schema_version": 1, "project": {"id": "team-kanban", "title": "Team Kanban"}, "phase": "approved", "approval": {"areas": true, "map_revision": "4c415f3180cbf77459bd8362d4dd1229ec315e8d6ee079e73b9b326ea63f5ab4"}, "categories": [{"id": "api-contract", "label": "API Contract", "color": "#bd9bf8"}, {"id": "backend", "label": "Backend", "color": "#6bbcf6"}, {"id": "infrastructure", "label": "Infrastructure", "color": "#67d3a5"}, {"id": "mobile", "label": "Mobile", "color": "#f3b568"}, {"id": "web", "label": "Web", "color": "#f28cb5"}], "chunks": [{"id": "api-contract", "title": "Shared API contract", "category": "api-contract", "kind": "contract", "document": "chunks/api-contract.md", "prerequisites": [], "sections": {"Outcome": "An agreed description of observable service behavior lets backend and client\nfake development proceed independently.", "Scope": "In: agreed account/session/recovery, Kanban, and board-transfer behavior.\nOut: implementing endpoints, fakes, storage, or application features.", "Deliverables": "A shared contract covering the agreed workflows and behavior needed to build\nand verify their real and fake implementations.", "Completion criteria": "Backend and client-fake work can use the same agreed expectations without\nrequiring the other implementation to exist first.", "Dependencies": "None.", "Decisions": "The original request requires contract-first, production-like client fakes.\nD-004 through D-016: agreed account and Kanban scope.\nD-025: later Web feature parity. D-028: simulated reset delivery.\nD-033: this outcome boundary is approved.\nSources: original user request and recorded interview answers in ../decisions.md.", "Deferred details": "The contract itself, including endpoint/payload schemas, behavioral scenarios,\ntoken policy, board JSON format, and import conflict semantics, is work for this\nfuture component session rather than this breakdown interview."}}, {"id": "backend-foundation", "title": "Backend architecture/scaffolding", "category": "backend", "kind": "foundation", "document": "chunks/backend-foundation.md", "prerequisites": [], "sections": {"Outcome": "A runnable foundation for custom server-side work within managed Supabase.", "Scope": "In: backend architecture boundaries and scaffolding for the agreed prototype.\nOut: implementing authentication, recovery, or Kanban behavior; provisioning the\nshared environment; deployment automation.", "Deliverables": "A documented backend structure and runnable server-side scaffold.", "Completion criteria": "The scaffold can be run and checked without implementing the application\nfeatures. Its boundaries support custom authentication rather than Supabase Auth.", "Dependencies": "None.", "Decisions": "D-019 and D-021: managed Supabase with custom server-side authentication functions.\nD-022: start from scratch. D-031: this separate outcome boundary is approved.\nSources: recorded user interview answers in ../decisions.md.", "Deferred details": "Function structure, internal libraries, storage design, commands, and tooling."}}, {"id": "kmp-foundation", "title": "KMP architecture/scaffolding", "category": "mobile", "kind": "foundation", "document": "chunks/kmp-foundation.md", "prerequisites": [], "sections": {"Outcome": "A runnable Android/iOS foundation for shared business/data logic and UI.", "Scope": "In: shared application boundaries and Android/iOS scaffolding.\nOut: feature implementation, final live-backend integration, and Web-specific\nsetup, which must wait for mobile delivery.", "Deliverables": "A documented shared application structure and runnable mobile shells.", "Completion criteria": "Both mobile targets can run the scaffold, and shared work has an agreed home\nwithout duplicating Android/iOS feature implementations.", "Dependencies": "None.", "Decisions": "D-017: shared KMP logic/UI for Android/iOS. D-035 and D-036: separate React Web,\nsuperseding the prior Web-sharing direction.\nD-026: postpone Web-specific work. D-032: this outcome boundary is approved.\nSources: recorded user interview answers in ../decisions.md.", "Deferred details": "Modules, libraries, build configuration, navigation, and internal architecture."}}, {"id": "supabase-environment", "title": "Shared Supabase environment", "category": "infrastructure", "kind": "foundation", "document": "chunks/supabase-environment.md", "prerequisites": [], "sections": {"Outcome": "The single managed Supabase environment is provisioned and verified for\nprototype backend deployment.", "Scope": "In: environment setup and basic access/readiness verification.\nOut: additional environments, self-managed hosting, real email delivery,\napplication features, and deployment automation.", "Deliverables": "An accessible prototype environment and the setup information required by\nbackend deployment, without committing credentials to planning files.", "Completion criteria": "The environment is available for the agreed custom server-side backend work,\nand deployment configuration can be supplied securely.", "Dependencies": "None.", "Decisions": "D-019: managed Supabase. D-021: custom authentication functions within Supabase.\nD-022 and D-023: start from scratch with one shared prototype environment.\nD-028: no real email provider required. D-033: this boundary is approved.\nSources: recorded user interview answers in ../decisions.md.", "Deferred details": "Account/project configuration, region, access configuration, and secret handling."}}, {"id": "shared-theme", "title": "Mobile theme/layout foundations", "category": "mobile", "kind": "foundation", "document": "chunks/shared-theme.md", "prerequisites": [{"id": "kmp-foundation", "reason": "Foundation provides the shared UI shell."}], "sections": {"Outcome": "A consistent theme and layout foundation for the shared application.", "Scope": "In: shared visual foundations supporting the agreed Android/iOS features.\nOut: implementing those features or building the separate React UI.", "Deliverables": "Reusable visual foundations demonstrated in the shared application shell.", "Completion criteria": "Feature work can use a consistent theme and layout approach on both mobile\ntargets without a running backend.", "Dependencies": "- [KMP foundation](kmp-foundation.md): Foundation provides the shared UI shell.", "Decisions": "D-017: shared Android/iOS UI. D-035 and D-036: separate React Web.\nD-032: this outcome boundary is approved.\nSources: recorded user interview answers in ../decisions.md.", "Deferred details": "Visual style, typography, spacing, individual components, and layout internals."}}, {"id": "shared-api-fakes", "title": "Shared mobile API fakes", "category": "mobile", "kind": "fake", "document": "chunks/shared-api-fakes.md", "prerequisites": [{"id": "api-contract", "reason": "Contract defines the behavior the fakes must mimic."}, {"id": "kmp-foundation", "reason": "Foundation provides the shared client structure."}], "sections": {"Outcome": "Shared client feature development can exercise agreed service behavior without\nthe live backend.", "Scope": "In: contract-matching fake account/session/recovery and Kanban behavior needed\nby the agreed features, including board transfer. Out: backend implementation,\nlive integration, and Web-specific setup.", "Deliverables": "A reusable fake API boundary supporting the shared client scope.", "Completion criteria": "The contract's agreed observable scenarios can be exercised on the mobile\ntargets without deployed services. The same mobile fake implementation supports\nAndroid/iOS; separate React fakes will implement the same contract.", "Dependencies": "- [API contract](api-contract.md): Contract defines the behavior the fakes must mimic.\n- [KMP foundation](kmp-foundation.md): Foundation provides the shared client structure.", "Decisions": "The original project-breakdown request requires production-like, fake-first\nclient development. D-017: shared KMP work. D-036: independent React fakes\nagainst the same contract.\nD-032: this outcome boundary is approved.\nSources: original user request and recorded interview answers in ../decisions.md.", "Deferred details": "Fake implementation, fixtures, payloads, and specific scenarios to define in\nthe contract component."}}, {"id": "backend-auth", "title": "Backend authentication/sessions", "category": "backend", "kind": "backend", "document": "chunks/backend-auth.md", "prerequisites": [{"id": "api-contract", "reason": "Contract defines the observable account/session behavior."}, {"id": "backend-foundation", "reason": "Foundation provides the custom server-side structure."}], "sections": {"Outcome": "Custom backend registration, sign-in, logout, and JWT refresh support the\nagreed email/password accounts.", "Scope": "In: open registration and the agreed account/session behavior within Supabase\ncustom server-side functions. Out: Supabase Auth, email verification, password\nrecovery implementation, and separate authentication-server hosting.", "Deliverables": "Verifiable account/session behavior matching the agreed contract.", "Completion criteria": "The agreed registration, sign-in, logout, and token-refresh behavior can be\nverified against the contract. Password recovery remains a separate outcome.", "Dependencies": "- [API contract](api-contract.md): Contract defines the observable account/session behavior.\n- [Backend foundation](backend-foundation.md): Foundation provides the custom server-side structure.", "Decisions": "D-005 through D-009: authenticated email/password accounts, open registration,\nand one equally editable shared workspace. D-011: no first-release email\nverification. D-015: logout and JWT refresh. D-020 and D-021: custom authentication\nwithin Supabase. D-031: this separate outcome boundary is approved.\nSources: recorded user interview answers in ../decisions.md.", "Deferred details": "Credential storage, token policy, session invalidation, endpoint schemas, and\ninternal implementation."}}, {"id": "backend-deployment", "title": "Automated backend deployment", "category": "infrastructure", "kind": "foundation", "document": "chunks/backend-deployment.md", "prerequisites": [{"id": "backend-foundation", "reason": "A runnable backend structure provides deployable input."}, {"id": "supabase-environment", "reason": "The pipeline requires the agreed deployment target."}], "sections": {"Outcome": "A working pipeline deploys backend changes to the shared Supabase environment.", "Scope": "In: backend deployment automation and verification that the pipeline works.\nOut: mobile build automation, store distribution, Web hosting, and extra\nenvironment promotion pipelines.", "Deliverables": "A usable, documented backend deployment pipeline.", "Completion criteria": "The backend scaffold can be deployed automatically to the agreed environment.\nThe same pipeline can later deploy completed features for readiness verification.", "Dependencies": "- [Backend foundation](backend-foundation.md): A runnable backend structure provides deployable input.\n- [Supabase environment](supabase-environment.md): The pipeline requires the agreed deployment target.", "Decisions": "D-023: one shared environment. D-029 and D-030: backend-only deployment\nautomation; mobile builds may be manual.\nD-033: this outcome boundary is approved.\nSources: recorded user interview answers in ../decisions.md.", "Deferred details": "CI provider, triggers, pipeline configuration, credentials, and deployment commands."}}, {"id": "backend-recovery", "title": "Backend password recovery", "category": "backend", "kind": "backend", "document": "chunks/backend-recovery.md", "prerequisites": [{"id": "api-contract", "reason": "Contract defines the observable recovery behavior."}, {"id": "backend-auth", "reason": "Recovery operates on the app's account system."}], "sections": {"Outcome": "The prototype supports forgotten-password reset with development-only simulated\ndelivery.", "Scope": "In: the backend reset workflow for the agreed app accounts. Out: real reset-email\ndelivery, selecting an email provider, and production delivery infrastructure.", "Deliverables": "Verifiable reset behavior and a development-only means of exercising delivery.", "Completion criteria": "The agreed reset workflow can be exercised against the account system without\na real email service. The simulation is explicitly bounded to development.", "Dependencies": "- [API contract](api-contract.md): Contract defines the observable recovery behavior.\n- [Backend authentication](backend-auth.md): Recovery operates on the app's account system.", "Decisions": "D-011: forgotten-password reset is required. D-021: authentication runs in\nSupabase custom functions. D-028: development-only simulated delivery is\nsufficient. D-031: this separate outcome boundary is approved.\nSources: recorded user interview answers in ../decisions.md.", "Deferred details": "Reset-token design, simulation mechanism, safety controls, payloads, and internals."}}, {"id": "backend-kanban", "title": "Backend Kanban service", "category": "backend", "kind": "backend", "document": "chunks/backend-kanban.md", "prerequisites": [{"id": "api-contract", "reason": "Contract defines the shared Kanban and board-transfer behavior."}, {"id": "backend-auth", "reason": "The service requires the custom authenticated-account boundary."}], "sections": {"Outcome": "Authenticated team members can use the agreed shared Kanban service.", "Scope": "In: creating/updating boards, creating columns and cards, labeling/filtering\ncards, moving cards through the agreed workflow, and backend behavior needed\nfor whole-board JSON transfer. All registered users share one workspace with\nequal editing permissions.\nOut: additional roles/workspaces, offline synchronization, live updates, and\nunagreed extra features.", "Deliverables": "Verifiable shared-board behavior matching the agreed contract.", "Completion criteria": "The agreed Kanban operations and JSON-transfer support can be verified for\nauthenticated users in the shared workspace. Manual refresh is sufficient for\nobserving other users' changes.", "Dependencies": "- [API contract](api-contract.md): Contract defines the shared Kanban and board-transfer behavior.\n- [Backend authentication](backend-auth.md): The service requires the custom authenticated-account boundary.", "Decisions": "D-004: essential board/column/card workflow. D-008 and D-009: one shared workspace\nand equal editing permissions. D-012: manual refresh. D-015 and D-016: labels,\nfiltering, and the project's own board JSON format. D-031: this separate outcome\nboundary is approved.\nSources: recorded user interview answers in ../decisions.md.", "Deferred details": "Endpoint schemas, data tables, column defaults/customization, filter matching,\nJSON format, transfer responsibilities, and import conflict semantics."}}, {"id": "shared-auth", "title": "Mobile authentication/session flows", "category": "mobile", "kind": "client", "document": "chunks/shared-auth.md", "prerequisites": [{"id": "shared-theme", "reason": "Visual foundations support the account flows."}, {"id": "shared-api-fakes", "reason": "Fakes provide the agreed account/session behavior."}], "sections": {"Outcome": "The shared application supports the agreed account/session flows against fakes.", "Scope": "In: registration, sign-in, logout, and JWT refresh behavior.\nOut: password-recovery implementation, live-backend integration, and\nWeb-specific adaptation.", "Deliverables": "Shared fake-backed account/session behavior and its user-facing flows.", "Completion criteria": "The agreed flows can be exercised on Android and iOS without the real backend.\nThis shared implementation is not duplicated per mobile target.", "Dependencies": "- [Shared theme](shared-theme.md): Visual foundations support the account flows.\n- [Shared API fakes](shared-api-fakes.md): Fakes provide the agreed account/session behavior.", "Decisions": "D-005 through D-007: authenticated email/password accounts and open registration.\nD-015: logout and JWT refresh. D-017: shared KMP implementation.\nD-032: this outcome boundary is approved.\nSources: recorded user interview answers in ../decisions.md.", "Deferred details": "Screen design, state management, token handling, navigation, and internal APIs."}}, {"id": "shared-recovery", "title": "Mobile password-recovery flow", "category": "mobile", "kind": "client", "document": "chunks/shared-recovery.md", "prerequisites": [{"id": "shared-theme", "reason": "Visual foundations support the recovery flow."}, {"id": "shared-api-fakes", "reason": "Fakes provide the agreed recovery behavior."}], "sections": {"Outcome": "The shared application supports the agreed password-reset flow against fakes.", "Scope": "In: the user-facing recovery flow and development-only simulated delivery.\nOut: real email delivery, backend reset implementation, and live integration.", "Deliverables": "A reusable fake-backed password-recovery flow.", "Completion criteria": "The agreed recovery behavior can be exercised on Android and iOS without the\nlive backend or a real email provider.", "Dependencies": "- [Shared theme](shared-theme.md): Visual foundations support the recovery flow.\n- [Shared API fakes](shared-api-fakes.md): Fakes provide the agreed recovery behavior.", "Decisions": "D-011: password reset required. D-028: simulated delivery is sufficient for\ndevelopment. D-017: shared KMP implementation.\nD-032: this outcome boundary is approved.\nSources: recorded user interview answers in ../decisions.md.", "Deferred details": "Screen design, navigation, simulation interaction, and internal implementation."}}, {"id": "shared-kanban", "title": "Mobile Kanban, labels/filtering", "category": "mobile", "kind": "client", "document": "chunks/shared-kanban.md", "prerequisites": [{"id": "shared-theme", "reason": "Visual foundations support the Kanban experience."}, {"id": "shared-api-fakes", "reason": "Fakes provide the agreed shared-workspace behavior."}], "sections": {"Outcome": "The shared application supports the agreed team Kanban workflow against fakes.", "Scope": "In: creating/updating boards, creating columns/cards, labeling/filtering cards,\nmoving cards through the agreed workflow, and manual refresh.\nOut: board JSON transfer, extra unagreed features, offline synchronization,\nlive updates, and live-backend integration.", "Deliverables": "The reusable fake-backed Kanban user experience.", "Completion criteria": "The agreed workflow can be exercised on Android and iOS without a running\nbackend, using the fake's authenticated-user behavior.", "Dependencies": "- [Shared theme](shared-theme.md): Visual foundations support the Kanban experience.\n- [Shared API fakes](shared-api-fakes.md): Fakes provide the agreed shared-workspace behavior.", "Decisions": "D-004: essential workflow. D-008 and D-009: one equally editable shared workspace.\nD-012 and D-013: manual refresh and online-only scope. D-015: labels/filtering.\nD-017: shared KMP implementation. D-032: this outcome boundary is approved.\nSources: recorded user interview answers in ../decisions.md.", "Deferred details": "Board layout, column defaults/customization, interactions, filter matching,\nstate management, and internal implementation."}}, {"id": "shared-board-transfer", "title": "Mobile board JSON import/export", "category": "mobile", "kind": "client", "document": "chunks/shared-board-transfer.md", "prerequisites": [{"id": "shared-kanban", "reason": "Transfer operates on boards in the shared Kanban experience."}], "sections": {"Outcome": "The shared application can import/export an entire board as JSON against fakes.", "Scope": "In: the agreed board-transfer workflow using the project's own JSON format.\nOut: third-party format compatibility, live-backend integration, and\nWeb-specific file-handling adaptation.", "Deliverables": "A reusable fake-backed board import/export workflow.", "Completion criteria": "A whole board can be exported and imported through the agreed workflow on both\nmobile targets without a running backend.", "Dependencies": "- [Shared Kanban](shared-kanban.md): Transfer operates on boards in the shared Kanban experience.", "Decisions": "D-015: whole-board JSON import/export. D-016: project-owned format.\nD-017: shared KMP implementation. D-032: this outcome boundary is approved.\nSources: recorded user interview answers in ../decisions.md.", "Deferred details": "JSON schema, import conflict semantics, file handling, validation behavior,\nand internal client/backend transfer responsibilities."}}, {"id": "backend-readiness", "title": "Deployed backend readiness", "category": "backend", "kind": "backend", "document": "chunks/backend-readiness.md", "prerequisites": [{"id": "backend-auth", "reason": "Account/session behavior must be complete."}, {"id": "backend-recovery", "reason": "The agreed password-reset behavior must be complete."}, {"id": "backend-kanban", "reason": "The agreed shared-board behavior must be complete."}, {"id": "backend-deployment", "reason": "The completed backend must be deployed through the working pipeline."}], "sections": {"Outcome": "The complete deployed prototype backend is verified and ready for final client\nintegration.", "Scope": "In: deployment of the completed backend through its pipeline and verification\nof the agreed service behavior in the shared environment.\nOut: client implementation, replacing fake-backed development, production\nhardening, and real reset-email delivery.", "Deliverables": "A verified backend integration target with recorded outcome-level checks.", "Completion criteria": "The agreed authentication/session, simulated-recovery, and shared Kanban/board\ntransfer behavior works in the deployed environment. Clients can connect to\nthis verified target after their fake-backed scope is complete.", "Dependencies": "- [Backend authentication](backend-auth.md): Account/session behavior must be complete.\n- [Backend recovery](backend-recovery.md): The agreed password-reset behavior must be complete.\n- [Backend Kanban](backend-kanban.md): The agreed shared-board behavior must be complete.\n- [Backend deployment](backend-deployment.md): The completed backend must be deployed through the working pipeline.", "Decisions": "The original request requires final client integration after fake-backed work.\nD-023 and D-030: one environment with automated backend deployment.\nD-028: reset delivery is development-only simulation.\nD-033: this outcome boundary is approved.\nSources: original user request and recorded interview answers in ../decisions.md.", "Deferred details": "Verification tooling, exact cases, deployment mechanics, and test-data handling."}}, {"id": "shared-live-connection", "title": "Shared mobile live connection", "category": "mobile", "kind": "other", "document": "chunks/shared-live-connection.md", "prerequisites": [{"id": "shared-auth", "reason": "The fake-backed account/session scope must be complete."}, {"id": "shared-recovery", "reason": "The fake-backed recovery scope must be complete."}, {"id": "shared-board-transfer", "reason": "The fake-backed Kanban and JSON-transfer scope must be complete."}, {"id": "backend-readiness", "reason": "Live integration requires the verified deployed backend."}], "sections": {"Outcome": "The completed fake-backed shared application connects to the verified backend\nthrough one reusable live-service integration.", "Scope": "In: connecting the agreed shared features to the real backend.\nOut: duplicating the connection per platform, starting live integration before\nfake-backed scope is complete, and target-specific device delivery checks.", "Deliverables": "A shared live connection reused by Android/iOS. The independent React client\nwill have its own connection against the same contract/backend.", "Completion criteria": "The agreed shared feature scope works against the verified backend through the\ncommon integration. Target-specific installation and acceptance are checked\nseparately.", "Dependencies": "- [Shared authentication](shared-auth.md): The fake-backed account/session scope must be complete.\n- [Shared recovery](shared-recovery.md): The fake-backed recovery scope must be complete.\n- [Shared board transfer](shared-board-transfer.md): The fake-backed Kanban and JSON-transfer scope must be complete.\n- [Backend readiness](backend-readiness.md): Live integration requires the verified deployed backend.", "Decisions": "D-017: shared KMP implementation. D-036: React has its own connection; this\nshared connection is for Android/iOS only.\nD-034: connect once after fake-backed scope and backend readiness, then perform\nindependent Android/iOS delivery checks.\nSources: recorded user interview answers in ../decisions.md.", "Deferred details": "Transport/adapter internals, configuration, target-specific compatibility, and\nverification tooling."}}, {"id": "android-integration", "title": "Android device integration/delivery", "category": "mobile", "kind": "integration", "document": "chunks/android-integration.md", "prerequisites": [{"id": "shared-live-connection", "reason": "Device verification uses the completed common backend integration."}], "sections": {"Outcome": "The Android prototype is installed on team devices and verified against the\nreal backend.", "Scope": "In: a manually built installable Android app and device verification of the\nagreed feature scope using the shared live connection.\nOut: duplicate feature/backend-connection implementation, automated mobile\nbuilds, and app-store distribution.", "Deliverables": "An installable Android build and recorded real-device integration results.", "Completion criteria": "Team devices can run the app, and the agreed accounts, recovery, Kanban,\nfiltering, and board-transfer workflows work against the shared backend.", "Dependencies": "- [Shared live connection](shared-live-connection.md): Device verification uses the completed common backend integration.", "Decisions": "D-024: team physical devices without store distribution. D-030: manual mobile\nbuilds are sufficient. D-034: Android/iOS delivery checks follow the shared\nconnection and may proceed in parallel.\nSources: recorded user interview answers in ../decisions.md.", "Deferred details": "Build/signing setup, device access, install procedure, and verification tooling."}}, {"id": "ios-integration", "title": "iOS device integration/delivery", "category": "mobile", "kind": "integration", "document": "chunks/ios-integration.md", "prerequisites": [{"id": "shared-live-connection", "reason": "Device verification uses the completed common backend integration."}], "sections": {"Outcome": "The iOS prototype is installed on team devices and verified against the real\nbackend.", "Scope": "In: a manually built installable iOS app and device verification of the agreed\nfeature scope using the shared live connection.\nOut: duplicate feature/backend-connection implementation, automated mobile\nbuilds, TestFlight, and App Store distribution.", "Deliverables": "An installable iOS build and recorded real-device integration results.", "Completion criteria": "Team devices can run the app, and the agreed accounts, recovery, Kanban,\nfiltering, and board-transfer workflows work against the shared backend.", "Dependencies": "- [Shared live connection](shared-live-connection.md): Device verification uses the completed common backend integration.", "Decisions": "D-024: team physical devices without store distribution. D-030: manual mobile\nbuilds are sufficient. D-034: Android/iOS delivery checks follow the shared\nconnection and may proceed in parallel.\nSources: recorded user interview answers in ../decisions.md.", "Deferred details": "Developer-account/signing prerequisites, device provisioning/access, install\nprocedure, and verification tooling."}}, {"id": "web-foundation", "title": "React/TypeScript architecture/scaffolding", "category": "web", "kind": "foundation", "document": "chunks/web-foundation.md", "prerequisites": [{"id": "android-integration", "type": "sequencing", "reason": "User-required scheduling gate (D-026, D-034): Android must be delivered before Web-specific work starts."}, {"id": "ios-integration", "type": "sequencing", "reason": "User-required scheduling gate (D-026, D-034): iOS must be delivered before Web-specific work starts."}], "sections": {"Outcome": "A runnable independent React + TypeScript application foundation.", "Scope": "In: Web architecture and scaffolding for the agreed browser application.\nOut: KMP reuse, feature implementation, hosted Web deployment, and starting\nWeb-specific work before both mobile targets are delivered.", "Deliverables": "A documented Web structure and locally runnable application shell.", "Completion criteria": "The React + TypeScript shell runs locally and can support its own UI, data logic,\nAPI fakes, and real connection against the shared contract/backend.", "Dependencies": "- [Android delivery](android-integration.md): User-required scheduling gate (D-026, D-034): Android must be delivered before Web-specific work starts.\n- [iOS delivery](ios-integration.md): User-required scheduling gate (D-026, D-034): iOS must be delivered before Web-specific work starts.", "Decisions": "D-026 and D-034: both mobile deliveries precede Web-specific work.\nD-035 through D-037: independent React + TypeScript implementation.\nD-038: this outcome boundary is approved.\nSources: recorded user interview answers in ../decisions.md.", "Deferred details": "Build tooling, libraries, modules, routing, and internal architecture."}}, {"id": "web-theme", "title": "Web theme/layout foundations", "category": "web", "kind": "foundation", "document": "chunks/web-theme.md", "prerequisites": [{"id": "web-foundation", "reason": "Foundation provides the React and TypeScript application shell."}], "sections": {"Outcome": "A consistent theme and layout foundation for the React application.", "Scope": "In: visual foundations for the agreed Web features.\nOut: KMP UI reuse, feature implementation, and live-backend integration.", "Deliverables": "Reusable Web visual foundations demonstrated in the React shell.", "Completion criteria": "Web features can use a consistent theme/layout approach without a running backend.", "Dependencies": "- [Web foundation](web-foundation.md): Foundation provides the React and TypeScript application shell.", "Decisions": "D-025: feature parity with mobile. D-035 through D-037: independent React +\nTypeScript UI. D-038: this outcome boundary is approved.\nSources: recorded user interview answers in ../decisions.md.", "Deferred details": "Visual style, layout, components, typography, and styling libraries."}}, {"id": "web-api-fakes", "title": "Web API fakes", "category": "web", "kind": "fake", "document": "chunks/web-api-fakes.md", "prerequisites": [{"id": "api-contract", "reason": "Contract defines the behavior the Web fakes must mimic."}, {"id": "web-foundation", "reason": "Foundation provides the independent React client structure."}], "sections": {"Outcome": "React feature work can exercise agreed service behavior without connecting to\nthe live backend.", "Scope": "In: React-side fakes for the agreed account/session/recovery and Kanban/board\ntransfer behavior. Out: reusing KMP fake code or requiring live backend calls.", "Deliverables": "Production-like Web fakes implementing the same contract as mobile/backend.", "Completion criteria": "Agreed observable contract scenarios can be exercised locally without live\nservices. Waiting for mobile delivery is a scheduling constraint, not a fake's\ntechnical dependence on the deployed backend.", "Dependencies": "- [API contract](api-contract.md): Contract defines the behavior the Web fakes must mimic.\n- [Web foundation](web-foundation.md): Foundation provides the independent React client structure.", "Decisions": "The original request requires production-like, fake-first clients.\nD-026 and D-034: Web-specific work waits for mobile delivery.\nD-036: React has its own fakes against the shared contract.\nD-038: this outcome boundary is approved.\nSources: original user request and recorded interview answers in ../decisions.md.", "Deferred details": "Fake tooling, fixtures, payloads, and specific scenarios defined by the contract."}}, {"id": "web-auth", "title": "Web authentication/session flows", "category": "web", "kind": "client", "document": "chunks/web-auth.md", "prerequisites": [{"id": "web-theme", "reason": "Visual foundations support the account flows."}, {"id": "web-api-fakes", "reason": "Fakes provide the agreed account/session behavior."}], "sections": {"Outcome": "The React application supports the agreed account/session flows against fakes.", "Scope": "In: registration, sign-in, logout, and JWT refresh.\nOut: password-recovery implementation, KMP logic reuse, and live integration.", "Deliverables": "React + TypeScript account/session behavior and user-facing flows.", "Completion criteria": "The agreed account/session flows run locally against Web fakes without live\nbackend calls.", "Dependencies": "- [Web theme](web-theme.md): Visual foundations support the account flows.\n- [Web API fakes](web-api-fakes.md): Fakes provide the agreed account/session behavior.", "Decisions": "D-005 through D-007 and D-015: agreed account/session scope.\nD-025: Web feature parity. D-036 and D-037: separate React + TypeScript logic.\nD-038: this outcome boundary is approved.\nSources: recorded user interview answers in ../decisions.md.", "Deferred details": "Screen design, state management, token handling, routing, and internal APIs."}}, {"id": "web-recovery", "title": "Web password-recovery flow", "category": "web", "kind": "client", "document": "chunks/web-recovery.md", "prerequisites": [{"id": "web-theme", "reason": "Visual foundations support the recovery flow."}, {"id": "web-api-fakes", "reason": "Fakes provide the agreed recovery behavior."}], "sections": {"Outcome": "The React application supports the agreed password-reset flow against fakes.", "Scope": "In: user-facing recovery with development-only simulated delivery.\nOut: real email delivery and live-backend integration.", "Deliverables": "A React + TypeScript fake-backed recovery workflow.", "Completion criteria": "The agreed recovery workflow runs locally without a real email provider or\nlive backend.", "Dependencies": "- [Web theme](web-theme.md): Visual foundations support the recovery flow.\n- [Web API fakes](web-api-fakes.md): Fakes provide the agreed recovery behavior.", "Decisions": "D-011 and D-028: reset with development-only simulated delivery.\nD-025: Web feature parity. D-036 and D-037: separate React + TypeScript logic.\nD-038: this outcome boundary is approved.\nSources: recorded user interview answers in ../decisions.md.", "Deferred details": "Screen design, routing, simulation interaction, and implementation internals."}}, {"id": "web-kanban", "title": "Web Kanban, labels/filtering", "category": "web", "kind": "client", "document": "chunks/web-kanban.md", "prerequisites": [{"id": "web-theme", "reason": "Visual foundations support the Kanban experience."}, {"id": "web-api-fakes", "reason": "Fakes provide the agreed shared-workspace behavior."}], "sections": {"Outcome": "The React application supports the agreed team Kanban workflow against fakes.", "Scope": "In: creating/updating boards, creating columns/cards, labeling/filtering cards,\nmoving cards through the agreed workflow, and manual refresh.\nOut: board JSON transfer, extra unagreed features, and live integration.", "Deliverables": "The fake-backed React + TypeScript Kanban experience.", "Completion criteria": "The agreed shared-workspace workflow runs locally against Web fakes, including\ntheir authenticated-user behavior, without live backend calls.", "Dependencies": "- [Web theme](web-theme.md): Visual foundations support the Kanban experience.\n- [Web API fakes](web-api-fakes.md): Fakes provide the agreed shared-workspace behavior.", "Decisions": "D-004, D-008, D-009, D-012, and D-015: shared Kanban workflow and scope.\nD-025: Web feature parity. D-036 and D-037: separate React + TypeScript logic.\nD-038: this outcome boundary is approved.\nSources: recorded user interview answers in ../decisions.md.", "Deferred details": "Board layout, column defaults/customization, interactions, filtering semantics,\nstate management, and implementation internals."}}, {"id": "web-board-transfer", "title": "Web board JSON import/export", "category": "web", "kind": "client", "document": "chunks/web-board-transfer.md", "prerequisites": [{"id": "web-kanban", "reason": "Transfer operates on boards in the React Kanban experience."}], "sections": {"Outcome": "The React application imports/exports an entire board as JSON against fakes.", "Scope": "In: the agreed board-transfer workflow and browser file interaction, using the\nproject-owned JSON format. Out: third-party formats and live integration.", "Deliverables": "A fake-backed React + TypeScript board import/export workflow.", "Completion criteria": "A whole board can be exported/imported through the agreed browser workflow\nwithout live backend calls.", "Dependencies": "- [Web Kanban](web-kanban.md): Transfer operates on boards in the React Kanban experience.", "Decisions": "D-015 and D-016: whole-board transfer using the project's own JSON format.\nD-025: Web feature parity. D-036 and D-037: separate React + TypeScript logic.\nD-038: this outcome boundary is approved.\nSources: recorded user interview answers in ../decisions.md.", "Deferred details": "File interaction, payload schema, import conflict semantics, and validation details."}}, {"id": "web-integration", "title": "Web live integration/local verification", "category": "web", "kind": "integration", "document": "chunks/web-integration.md", "prerequisites": [{"id": "web-auth", "reason": "The fake-backed account/session scope must be complete."}, {"id": "web-recovery", "reason": "The fake-backed recovery scope must be complete."}, {"id": "web-board-transfer", "reason": "The fake-backed Kanban and JSON-transfer scope must be complete."}, {"id": "backend-readiness", "reason": "Final integration requires the verified deployed backend."}], "sections": {"Outcome": "The complete React + TypeScript application runs locally against the verified\nSupabase backend.", "Scope": "In: the Web client's own real-service connection and full feature verification.\nOut: KMP transport reuse, hosted Web deployment, and live-backend dependencies\nduring earlier fake-backed feature development.", "Deliverables": "A locally runnable, real-backend-connected Web app and verification results.", "Completion criteria": "After all Web fake-backed scope is complete, the agreed account/session,\nrecovery, Kanban, filtering, and board-transfer workflows work locally against\nthe verified backend.", "Dependencies": "- [Web authentication](web-auth.md): The fake-backed account/session scope must be complete.\n- [Web recovery](web-recovery.md): The fake-backed recovery scope must be complete.\n- [Web board transfer](web-board-transfer.md): The fake-backed Kanban and JSON-transfer scope must be complete.\n- [Backend readiness](backend-readiness.md): Final integration requires the verified deployed backend.", "Decisions": "D-025 and D-027: feature parity and local Web delivery.\nD-036 and D-037: separate React + TypeScript client and connection.\nD-038: this outcome boundary is approved.\nSources: recorded user interview answers in ../decisions.md.", "Deferred details": "Transport internals, local browser/server configuration, and verification tooling."}}], "clients": [{"id": "android", "platform": "android", "contract_ids": ["api-contract"], "fake_ids": ["shared-api-fakes"], "work_ids": ["shared-auth", "shared-recovery", "shared-kanban", "shared-board-transfer"], "backend_ready_ids": ["backend-readiness"], "integration_id": "android-integration"}, {"id": "ios", "platform": "ios", "contract_ids": ["api-contract"], "fake_ids": ["shared-api-fakes"], "work_ids": ["shared-auth", "shared-recovery", "shared-kanban", "shared-board-transfer"], "backend_ready_ids": ["backend-readiness"], "integration_id": "ios-integration"}, {"id": "web", "platform": "web", "contract_ids": ["api-contract"], "fake_ids": ["web-api-fakes"], "work_ids": ["web-auth", "web-recovery", "web-kanban", "web-board-transfer"], "backend_ready_ids": ["backend-readiness"], "integration_id": "web-integration"}], "revision": "4c415f3180cbf77459bd8362d4dd1229ec315e8d6ee079e73b9b326ea63f5ab4"}</script>
+  <script>(function (root) {
+  "use strict";
+
+  function check(condition, message) {
+    if (!condition) throw new Error(message);
+  }
+
+  function nodesFor(graph) {
+    check(graph && Array.isArray(graph.chunks) && graph.chunks.length, "Missing graph chunks");
+    const nodes = new Map();
+    for (const chunk of graph.chunks) {
+      check(chunk && typeof chunk.id === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(chunk.id),
+        "Invalid chunk ID");
+      check(!nodes.has(chunk.id), `Duplicate chunk: ${chunk.id}`);
+      check(Array.isArray(chunk.prerequisites), `Missing prerequisites: ${chunk.id}`);
+      nodes.set(chunk.id, chunk);
+    }
+    for (const chunk of nodes.values()) {
+      const seen = new Set();
+      for (const edge of chunk.prerequisites) {
+        check(edge && nodes.has(edge.id), `Unknown prerequisite for ${chunk.id}`);
+        check(edge.id !== chunk.id && !seen.has(edge.id), `Invalid prerequisite for ${chunk.id}`);
+        seen.add(edge.id);
+      }
+    }
+    return nodes;
+  }
+
+  function analyzeGraph(graph) {
+    const nodes = nodesFor(graph), pending = new Map(nodes);
+    const ancestors = new Map(), waves = new Map();
+    while (pending.size) {
+      const ready = [...pending.values()].filter(chunk =>
+        chunk.prerequisites.every(edge => ancestors.has(edge.id)));
+      check(ready.length, "Dependency cycle in graph");
+      for (const chunk of ready) {
+        const previous = new Set();
+        let wave = 1;
+        for (const edge of chunk.prerequisites) {
+          previous.add(edge.id);
+          ancestors.get(edge.id).forEach(id => previous.add(id));
+          wave = Math.max(wave, waves.get(edge.id) + 1);
+        }
+        ancestors.set(chunk.id, previous);
+        waves.set(chunk.id, wave);
+        pending.delete(chunk.id);
+      }
+    }
+    const descendants = new Map([...nodes.keys()].map(id => [id, new Set()]));
+    for (const [id, previous] of ancestors) {
+      previous.forEach(ancestor => descendants.get(ancestor).add(id));
+    }
+    return {
+      waves: Object.fromEntries(waves),
+      ancestors: Object.fromEntries(ancestors),
+      descendants: Object.fromEntries(descendants),
+    };
+  }
+
+  function knownNode(graph, id) {
+    const node = graph.chunks.find(chunk => chunk.id === id);
+    check(node, `Unknown chunk: ${id}`);
+    return node;
+  }
+
+  function focusFor(graph, chunkId) {
+    knownNode(graph, chunkId);
+    const analysis = analyzeGraph(graph);
+    const previous = new Set([chunkId, ...analysis.ancestors[chunkId]]);
+    const next = new Set([chunkId, ...analysis.descendants[chunkId]]);
+    const nodeIds = new Set([...previous, ...next]), edgeKeys = new Set();
+    for (const chunk of graph.chunks) {
+      for (const edge of chunk.prerequisites) {
+        if ((previous.has(edge.id) && previous.has(chunk.id))
+          || (next.has(edge.id) && next.has(chunk.id))) {
+          edgeKeys.add(`${edge.id}->${chunk.id}`);
+        }
+      }
+    }
+    return { nodeIds, edgeKeys };
+  }
+
+  function statusFor(graph, completedIds, chunkId) {
+    const node = knownNode(graph, chunkId);
+    if (completedIds.has(chunkId)) return "complete";
+    return node.prerequisites.every(edge => completedIds.has(edge.id)) ? "ready" : "blocked";
+  }
+
+  function completeChunk(graph, completedIds, chunkId) {
+    check(statusFor(graph, completedIds, chunkId) === "ready",
+      "Chunk is blocked by prerequisites or already complete");
+    return new Set([...completedIds, chunkId]);
+  }
+
+  function reopenImpact(graph, completedIds, chunkId) {
+    knownNode(graph, chunkId);
+    check(completedIds.has(chunkId), "Only completed chunks can be reopened");
+    const descendants = analyzeGraph(graph).descendants[chunkId];
+    return new Set([chunkId, ...descendants].filter(id => completedIds.has(id)));
+  }
+
+  function reopenChunk(completedIds, impactedIds) {
+    return new Set([...completedIds].filter(id => !impactedIds.has(id)));
+  }
+
+  function importProgress(graph, revision, payload) {
+    const nodes = nodesFor(graph);
+    check(payload && payload.schema_version === 1, "Unsupported progress schema version");
+    check(payload.project_id === graph.project.id, "Progress belongs to a different project");
+    check(payload.graph_revision === revision, "Graph revision mismatch; reconcile plan changes before importing");
+    check(Array.isArray(payload.completed_ids)
+      && payload.completed_ids.every(id => typeof id === "string"), "Invalid completed IDs");
+    const completed = new Set(payload.completed_ids);
+    check(completed.size === payload.completed_ids.length, "Duplicate completed IDs");
+    for (const id of completed) {
+      check(nodes.has(id), `Unknown completed chunk: ${id}`);
+      check(nodes.get(id).prerequisites.every(edge => completed.has(edge.id)),
+        `${id} has incomplete prerequisites`);
+    }
+    return completed;
+  }
+
+  function exportProgress(graph, revision, completedIds) {
+    const payload = {
+      schema_version: 1,
+      project_id: graph.project.id,
+      graph_revision: revision,
+      completed_ids: graph.chunks.filter(chunk => completedIds.has(chunk.id)).map(chunk => chunk.id),
+    };
+    check(payload.completed_ids.length === completedIds.size, "Unknown completed IDs");
+    importProgress(graph, revision, payload);
+    return payload;
+  }
+
+  const api = {
+    analyzeGraph, focusFor, statusFor, completeChunk, reopenImpact, reopenChunk,
+    exportProgress, importProgress,
+  };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.ProjectBreakdown = api;
+})(typeof globalThis === "undefined" ? this : globalThis);
+</script>
+  <script>(function () {
+  "use strict";
+  const core = globalThis.ProjectBreakdown;
+  const graph = JSON.parse(document.getElementById("project-data").textContent);
+  const analysis = core.analyzeGraph(graph);
+  const nodes = new Map(graph.chunks.map(chunk => [chunk.id, chunk]));
+  const categories = new Map(graph.categories.map(category => [category.id, category]));
+  const legacyStorageKey = `project-breakdown:${graph.project.id}`;
+  const storagePrefix = `${legacyStorageKey}:`;
+  const storageKey = `${storagePrefix}${graph.revision}`;
+  let completed = new Set(), selected = null, storageWarning = "", preservedProgress = null;
+  const $ = id => document.getElementById(id);
+
+  function element(tag, attributes = {}, text) {
+    const item = document.createElement(tag);
+    for (const [name, value] of Object.entries(attributes)) item.setAttribute(name, value);
+    if (text !== undefined) item.textContent = text;
+    return item;
+  }
+
+  function svg(tag, attributes = {}, text) {
+    const item = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [name, value] of Object.entries(attributes)) item.setAttribute(name, value);
+    if (text !== undefined) item.textContent = text;
+    return item;
+  }
+
+  function notify(message, warning = false) {
+    $("notice").textContent = message;
+    $("notice").className = message ? `visible${warning ? " warning" : ""}` : "";
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(core.exportProgress(graph, graph.revision, completed)));
+      storageWarning = "";
+      return true;
+    } catch (error) {
+      storageWarning = "Browser autosave unavailable. Export progress JSON before closing this page.";
+      notify(storageWarning, true);
+      return false;
+    }
+  }
+
+  function restore() {
+    let saved;
+    try {
+      saved = localStorage.getItem(storageKey) || localStorage.getItem(legacyStorageKey);
+      if (!saved) {
+        for (let i = 0; i < localStorage.length; i++) {
+          const key = localStorage.key(i);
+          if (key && key.startsWith(storagePrefix)) {
+            saved = localStorage.getItem(key);
+            break;
+          }
+        }
+      }
+      if (saved) completed = core.importProgress(graph, graph.revision, JSON.parse(saved));
+    } catch (error) {
+      if (saved) {
+        preservedProgress = saved;
+        $("recover").hidden = false;
+      }
+      storageWarning = `Saved progress was not applied: ${error.message}. Previous data is preserved; download it if available to reconcile the plan. Export new progress before closing.`;
+      notify(storageWarning, true);
+    }
+  }
+
+  function downloadJson(content, filename) {
+    const url = URL.createObjectURL(new Blob([content], { type: "application/json" }));
+    const anchor = element("a", { href: url, download: filename });
+    document.body.append(anchor);
+    anchor.click();
+    anchor.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function select(id, focusNode = false) {
+    selected = id;
+    update();
+    if (focusNode) {
+      const target = [...$("graph").querySelectorAll(".chunk")].find(node => node.dataset.id === id);
+      if (target) {
+        target.focus({ preventScroll: true });
+        target.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "auto" });
+      }
+    }
+  }
+
+  function wrappedTitle(title) {
+    const words = title.split(/\s+/), lines = [];
+    let line = "";
+    for (const word of words) {
+      if (line && (line + " " + word).length > 27) {
+        lines.push(line);
+        line = word;
+      } else line = line ? line + " " + word : word;
+    }
+    if (line) lines.push(line);
+    return lines.slice(0, 3).map((text, i) =>
+      text.length > 29 || (i === 2 && lines.length > 3) ? text.slice(0, 26) + "..." : text);
+  }
+
+  function drawGraph() {
+    const canvas = $("graph"), positions = new Map(), waveGroups = new Map();
+    for (const chunk of graph.chunks) {
+      const wave = analysis.waves[chunk.id];
+      if (!waveGroups.has(wave)) waveGroups.set(wave, []);
+      waveGroups.get(wave).push(chunk);
+    }
+    const maxRows = Math.max(...[...waveGroups.values()].map(group => group.length));
+    const height = 114 + maxRows * 126, width = waveGroups.size * 280 + 20;
+    canvas.setAttribute("width", width);
+    canvas.setAttribute("height", height);
+    canvas.setAttribute("viewBox", `0 0 ${width} ${height}`);
+    const defs = svg("defs"), marker = svg("marker", {
+      id: "dependency-arrow", markerWidth: 7, markerHeight: 7,
+      refX: 6, refY: 3.5, orient: "auto",
+    });
+    marker.append(svg("path", { d: "M0,0 L7,3.5 L0,7", fill: "#91a4c0" }));
+    defs.append(marker);
+    canvas.append(defs);
+    for (const [wave, chunks] of waveGroups) {
+      const x = 10 + (wave - 1) * 280;
+      canvas.append(svg("rect", {
+        class: "wave-background", x, y: 10, width: 266, height: height - 20, rx: 10,
+      }));
+      canvas.append(svg("text", { class: "wave-heading", x: x + 17, y: 40 }, `Wave ${wave}`));
+      const count = svg("text", { class: "wave-count", x: x + 17, y: 61 });
+      count.dataset.wave = wave;
+      canvas.append(count);
+      chunks.forEach((chunk, row) => positions.set(chunk.id, { x: x + 17, y: 88 + row * 126 }));
+    }
+    for (const chunk of graph.chunks) {
+      const target = positions.get(chunk.id);
+      for (const dependency of chunk.prerequisites) {
+        const source = positions.get(dependency.id), sx = source.x + 232, sy = source.y + 52;
+        const tx = target.x - 3, ty = target.y + 52, bend = Math.max(25, (tx - sx) / 2);
+        const path = svg("path", {
+          class: "edge", "marker-end": "url(#dependency-arrow)",
+          d: `M${sx},${sy} C${sx + bend},${sy} ${tx - bend},${ty} ${tx},${ty}`,
+        });
+        path.dataset.key = `${dependency.id}->${chunk.id}`;
+        canvas.append(path);
+      }
+    }
+    for (const chunk of graph.chunks) {
+      const { x, y } = positions.get(chunk.id), category = categories.get(chunk.category);
+      const group = svg("g", {
+        class: "chunk", tabindex: 0, role: "button", "aria-pressed": "false",
+      });
+      group.dataset.id = chunk.id;
+      group.append(svg("title", {}, chunk.title));
+      group.append(svg("rect", { class: "card", x, y, width: 232, height: 108, rx: 8, stroke: category.color }));
+      group.append(svg("rect", { x: x + 1, y: y + 15, width: 3, height: 77, fill: category.color }));
+      group.append(svg("text", { class: "chunk-category", x: x + 14, y: y + 19 }, category.label));
+      wrappedTitle(chunk.title).forEach((line, i) =>
+        group.append(svg("text", { class: "chunk-title", x: x + 14, y: y + 39 + i * 15 }, line)));
+      group.append(svg("text", { class: "chunk-state", x: x + 14, y: y + 95 }));
+      group.addEventListener("click", () => select(chunk.id));
+      group.addEventListener("keydown", event => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          select(chunk.id);
+        }
+      });
+      canvas.append(group);
+    }
+  }
+
+  function relationList(panel, title, ids, reasons = new Map()) {
+    panel.append(element("h3", {}, title));
+    if (!ids.length) {
+      panel.append(element("p", { class: "hint" }, "None."));
+      return;
+    }
+    const list = element("ul");
+    for (const id of ids) {
+      const item = element("li");
+      const button = element("button", { type: "button", class: "relation-button" }, nodes.get(id).title);
+      button.addEventListener("click", () => select(id, true));
+      item.append(button);
+      if (reasons.has(id)) item.append(document.createTextNode(" - " + reasons.get(id)));
+      list.append(item);
+    }
+    panel.append(list);
+  }
+
+  function showDetails() {
+    const panel = $("details");
+    panel.replaceChildren();
+    if (!selected) {
+      panel.append(element("p", { class: "eyebrow" }, "EXPLORE THE MAP"));
+      panel.append(element("h2", {}, "Select a chunk"));
+      panel.append(element("p", {}, "See all previous prerequisites and everything it unlocks. Unrelated branches fade; no chunks disappear."));
+      return;
+    }
+    const chunk = nodes.get(selected), status = core.statusFor(graph, completed, selected);
+    panel.append(element("p", { class: "eyebrow" }, `WAVE ${analysis.waves[selected]} / ${categories.get(chunk.category).label}`));
+    panel.append(element("h2", {}, chunk.title));
+    panel.append(element("span", { class: `state-badge ${status}` }, status.toUpperCase()));
+    panel.append(element("p", {}, chunk.sections.Outcome));
+    const documentLink = element("a", { href: chunk.document }, "Open chunk document");
+    panel.append(documentLink);
+    panel.append(element("h3", {}, "Completion criteria"));
+    panel.append(element("p", {}, chunk.sections["Completion criteria"]));
+    const action = element("button", {
+      type: "button", class: "action", id: "chunk-action",
+    }, status === "complete" ? "Reopen chunk" : "Mark complete");
+    action.disabled = status === "blocked";
+    action.addEventListener("click", () => {
+      if (status === "complete") {
+        const impact = core.reopenImpact(graph, completed, selected);
+        const names = [...impact].map(id => nodes.get(id).title).join("\n");
+        if (!globalThis.confirm(`Reopen these completed chunks?\n\n${names}\n\nThis also reopens completed downstream dependents.`)) return;
+        completed = core.reopenChunk(completed, impact);
+      } else completed = core.completeChunk(graph, completed, selected);
+      if (save()) notify("Progress saved in this browser.");
+      update();
+    });
+    panel.append(action);
+    const direct = chunk.prerequisites.map(edge => edge.id);
+    relationList(panel, "Direct prerequisites", direct,
+      new Map(chunk.prerequisites.map(edge => [edge.id, edge.reason])));
+    relationList(panel, "All previous prerequisites", [...analysis.ancestors[selected]]);
+    relationList(panel, "Directly unlocks", graph.chunks.filter(candidate =>
+      candidate.prerequisites.some(edge => edge.id === selected)).map(candidate => candidate.id));
+    relationList(panel, "All downstream work", [...analysis.descendants[selected]]);
+    panel.append(element("p", { class: "hint" }, "Downstream work may still need other prerequisites; highlighting does not mean it is ready."));
+    relationList(panel, "Independent work in this wave", graph.chunks.filter(candidate =>
+      candidate.id !== selected && analysis.waves[candidate.id] === analysis.waves[selected]).map(candidate => candidate.id));
+  }
+
+  function update() {
+    const focus = selected ? core.focusFor(graph, selected) : null;
+    let ready = 0;
+    for (const node of $("graph").querySelectorAll(".chunk")) {
+      const id = node.dataset.id, status = core.statusFor(graph, completed, id);
+      if (status === "ready") ready++;
+      node.classList.toggle("selected", id === selected);
+      node.classList.toggle("dimmed", !!focus && !focus.nodeIds.has(id));
+      node.setAttribute("aria-pressed", String(id === selected));
+      node.setAttribute("aria-label", `${nodes.get(id).title}, ${status}, wave ${analysis.waves[id]}`);
+      const badge = node.querySelector(".chunk-state");
+      badge.textContent = status.toUpperCase();
+      badge.setAttribute("class", `chunk-state ${status}`);
+    }
+    for (const edge of $("graph").querySelectorAll(".edge")) {
+      edge.classList.toggle("dimmed", !!focus && !focus.edgeKeys.has(edge.dataset.key));
+      edge.classList.toggle("focused", !!focus && focus.edgeKeys.has(edge.dataset.key));
+    }
+    for (const label of $("graph").querySelectorAll(".wave-count")) {
+      const members = graph.chunks.filter(chunk => analysis.waves[chunk.id] === Number(label.dataset.wave));
+      const available = members.filter(chunk => core.statusFor(graph, completed, chunk.id) === "ready").length;
+      label.textContent = `${members.length} ${members.length === 1 ? "chunk" : "parallel chunks"} / ${available} ready now`;
+    }
+    $("summary").replaceChildren();
+    for (const [value, label] of [[ready, "ready now"], [completed.size, `of ${graph.chunks.length} complete`]]) {
+      const item = element("div");
+      item.append(element("strong", {}, String(value)), element("span", {}, label));
+      $("summary").append(item);
+    }
+    showDetails();
+  }
+
+  $("project-title").textContent = graph.project.title;
+  document.title = `${graph.project.title} - Project breakdown`;
+  for (const category of graph.categories) {
+    const label = element("span"), swatch = element("i", { class: "swatch", "aria-hidden": "true" });
+    swatch.style.backgroundColor = category.color;
+    label.append(swatch, document.createTextNode(category.label));
+    $("legend").append(label);
+  }
+  $("clear-focus").addEventListener("click", () => { selected = null; update(); });
+  $("export").addEventListener("click", () => {
+    const payload = core.exportProgress(graph, graph.revision, completed);
+    downloadJson(JSON.stringify(payload, null, 2), `${graph.project.id}-progress.json`);
+    notify(storageWarning || "Progress exported. Keep the JSON file to back up or transfer completion state.", !!storageWarning);
+  });
+  $("recover").addEventListener("click", () => {
+    if (preservedProgress !== null) {
+      downloadJson(preservedProgress, `${graph.project.id}-preserved-progress.json`);
+    }
+  });
+  $("import").addEventListener("change", async event => {
+    const file = event.target.files[0];
+    if (!file) return;
+    try {
+      const payload = JSON.parse(await file.text());
+      const incoming = core.importProgress(graph, graph.revision, payload);
+      if (!globalThis.confirm("Replace current progress with this validated import?")) return;
+      completed = incoming;
+      if (save()) notify("Progress imported and saved.");
+      update();
+    } catch (error) {
+      notify(`Import rejected; progress unchanged. ${error.message}`, true);
+    } finally {
+      event.target.value = "";
+    }
+  });
+  restore();
+  drawGraph();
+  update();
+})();
+</script>
+</body>
+</html>
