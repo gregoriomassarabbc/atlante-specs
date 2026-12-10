@@ -4,7 +4,7 @@ Confirmed with Philipp Lackner on 2026-11-03.
 
 ## Summary
 
-This change defines Cardigan's core domain rules: the rules about users, boards, columns, cards, labels and ordering that stay true no matter which feature reads or changes the data. It covers identity, ownership, field rules and limits, ordering, card numbering, timestamps, deletion cascades and concurrency. It does not define operations, API shapes, screens or flows; those belong to later feature specs that build on these rules.
+This change defines Atlante's core domain rules: the rules about users, boards, columns, cards, labels and ordering that stay true no matter which feature reads or changes the data. It covers identity, ownership, field rules and limits, ordering, card numbering, timestamps, deletion cascades and concurrency. It does not define operations, API shapes, screens or flows; those belong to later feature specs that build on these rules.
 
 ## Decisions
 

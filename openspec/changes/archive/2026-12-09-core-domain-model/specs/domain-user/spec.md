@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Defines who a Cardigan user is, which email and password rules always apply to them, and how all boards and labels are owned by and isolated to one user.
+Defines who a Atlante user is, which email and password rules always apply to them, and how all boards and labels are owned by and isolated to one user.
 
 ## ADDED Requirements
 

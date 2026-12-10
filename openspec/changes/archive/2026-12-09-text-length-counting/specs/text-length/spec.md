@@ -37,7 +37,7 @@ Passwords SHALL be normalized to Unicode NFC before they are validated, counted,
 - **THEN** the passwords match
 
 ### Requirement: Length is counted in Unicode code points
-The length of a text SHALL be the number of Unicode code points in its normalized form. Every minimum and maximum length in any Cardigan spec SHALL be measured this way.
+The length of a text SHALL be the number of Unicode code points in its normalized form. Every minimum and maximum length in any Atlante spec SHALL be measured this way.
 
 #### Scenario: Emoji counts as one
 - **WHEN** the normalized text is `"👍"`

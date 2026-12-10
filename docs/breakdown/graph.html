@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Breakdown</title>
+<style>
+:root {
+  --bg: #f6f6f3; --surface: #ffffff; --surface-2: #efefeb; --text: #1b1b19; --muted: #6b6b66;
+  --line: #d9d9d3; --edge: #b9b9b2; --edge-hi: #1b1b19; --accent: #d9480f; --shadow: 0 1px 2px rgba(0,0,0,.06), 0 4px 14px rgba(0,0,0,.05);
+  --font: ui-sans-serif, -apple-system, "Segoe UI", Inter, Roboto, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #131312; --surface: #1d1d1b; --surface-2: #262624; --text: #ecece8; --muted: #9a9a93;
+    --line: #34342f; --edge: #4a4a44; --edge-hi: #ecece8; --accent: #ff8a4c; --shadow: 0 1px 2px rgba(0,0,0,.4), 0 4px 14px rgba(0,0,0,.3);
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--text); font: 14px/1.45 var(--font); display: flex; flex-direction: column; }
+header { padding: 18px 24px 14px; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: flex-end; }
+header h1 { margin: 0; font-size: 20px; letter-spacing: -.01em; }
+header .sub { color: var(--muted); margin-top: 2px; max-width: 60ch; }
+.stats { display: flex; gap: 22px; margin-left: auto; }
+.stat b { display: block; font-size: 20px; font-variant-numeric: tabular-nums; }
+.stat span { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+.toolbar { padding: 10px 24px; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; border-bottom: 1px solid var(--line); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); }
+.legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.toolbar label { margin-left: auto; display: inline-flex; gap: 6px; align-items: center; font-size: 13px; cursor: pointer; user-select: none; }
+.hint { color: var(--muted); font-size: 12.5px; }
+main { flex: 1; display: flex; min-height: 0; }
+.scroller { flex: 1; overflow: auto; position: relative; }
+.canvas { position: relative; display: inline-flex; gap: 76px; padding: 20px 32px 40px; min-width: 100%; }
+svg.edges { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+.col { width: 224px; flex: none; display: flex; flex-direction: column; gap: 12px; position: relative; z-index: 1; }
+.col h2 { margin: 0 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; display: flex; justify-content: space-between; }
+.col h2 em { font-style: normal; color: var(--text); }
+.node { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--c); border-radius: 8px; padding: 9px 11px; cursor: pointer; box-shadow: var(--shadow); transition: opacity .15s, transform .15s, border-color .15s; text-align: left; font: inherit; color: inherit; width: 100%; }
+.node:hover { transform: translateY(-1px); }
+.node:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.node .t { font-weight: 600; font-size: 13.5px; line-height: 1.3; }
+.node .m { display: flex; justify-content: space-between; gap: 8px; margin-top: 5px; font-size: 11.5px; color: var(--muted); }
+.node .m code { font-family: var(--mono); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.size { font-family: var(--mono); font-weight: 700; padding: 0 5px; border-radius: 4px; background: var(--surface-2); color: var(--text); flex: none; }
+.dim .node { opacity: .28; }
+.dim .node.sel, .dim .node.dep, .dim .node.unl { opacity: 1; }
+.dim .node.dep2, .dim .node.unl2 { opacity: .7; }
+.node.sel { border-color: var(--edge-hi); border-left-color: var(--c); box-shadow: 0 0 0 2px var(--edge-hi), var(--shadow); }
+.node.crit { box-shadow: 0 0 0 2px var(--accent), var(--shadow); }
+path.e { fill: none; stroke: var(--edge); stroke-width: 1.4; transition: opacity .15s; }
+.dim path.e { opacity: .12; }
+.dim path.e.up, .dim path.e.down { opacity: 1; stroke: var(--edge-hi); stroke-width: 2; }
+.dim path.e.down { stroke: var(--accent); }
+path.e.crit { stroke: var(--accent); stroke-width: 2.2; }
+aside { width: 340px; flex: none; border-left: 1px solid var(--line); background: var(--surface); overflow: auto; padding: 20px 22px; }
+aside .empty { color: var(--muted); }
+aside h3 { margin: 6px 0 4px; font-size: 18px; line-height: 1.3; }
+aside .area { display: inline-flex; gap: 6px; align-items: center; font-size: 12.5px; color: var(--muted); }
+aside .area i { width: 10px; height: 10px; border-radius: 3px; }
+aside dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 14px 0; font-size: 13px; }
+aside dt { color: var(--muted); }
+aside dd { margin: 0; }
+aside dd code { font-family: var(--mono); font-size: 12px; }
+aside h4 { margin: 18px 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+aside p { margin: 0; }
+.links { display: flex; flex-direction: column; gap: 4px; }
+.links button { all: unset; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 6px; background: var(--surface-2); font-size: 13px; }
+.links button:hover { outline: 1px solid var(--line); }
+.links button i { width: 8px; height: 8px; border-radius: 2px; flex: none; }
+.links .none { color: var(--muted); font-size: 13px; }
+.legend-key { margin-top: 22px; font-size: 12px; color: var(--muted); display: grid; gap: 4px; }
+.legend-key span::before { content: ""; display: inline-block; width: 18px; height: 2px; vertical-align: middle; margin-right: 8px; background: var(--k); }
+@media (max-width: 860px) {
+  main { flex-direction: column; }
+  aside { width: auto; border-left: 0; border-top: 1px solid var(--line); max-height: 45vh; }
+  header, .toolbar { padding-left: 16px; padding-right: 16px; }
+  .stats { margin-left: 0; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 id="title">Project Breakdown</h1>
+    <div class="sub" id="summary"></div>
+  </div>
+  <div class="stats" id="stats"></div>
+</header>
+<div class="toolbar">
+  <div class="legend" id="legend"></div>
+  <label><input type="checkbox" id="crit"> Critical path</label>
+  <span class="hint">Click a chunk · Esc to clear</span>
+</div>
+<main>
+  <div class="scroller" id="scroller">
+    <div class="canvas" id="canvas"><svg class="edges" id="edges"></svg></div>
+  </div>
+  <aside id="panel"><p class="empty">Select a chunk to see what it depends on, what it unlocks, and its summary.</p></aside>
+</main>
+<script>
+const DATA = {"project": {"name": "Atlante", "summary": "Kanban app (boards, columns, cards, labels) with a Kotlin Spring Boot backend, a Compose Multiplatform app for Android and iOS, and a responsive React web app."}, "areas": [{"id": "contract", "name": "Shared Specs"}, {"id": "backend", "name": "Backend"}, {"id": "infra", "name": "Infrastructure"}, {"id": "mobile", "name": "Mobile (CMP)"}, {"id": "web", "name": "Web"}], "criticalPath": ["be-scaffolding", "be-common", "mob-api-client", "mob-auth-connect", "mob-boards-connect", "mob-cards-connect", "infra-vps"], "chunks": [{"id": "api-contract", "title": "Behavioral shared specs", "area": "contract", "size": "M", "summary": "Cross-platform behavioral specs (OpenSpec) for the domain model, text limits, ordering, auth, boards, columns, cards, labels and board import/export, including the export file format. The wire-level API contract is not part of this: the backend generates it code-first.", "doneWhen": "Every v1 feature has a shared behavioral spec that backend and both clients can implement against.", "dependsOn": [], "wave": 1, "unlocks": ["be-common"], "file": "chunks/01-api-contract.md"}, {"id": "be-scaffolding", "title": "Backend scaffolding & architecture", "area": "backend", "size": "M", "summary": "Spring Boot (Kotlin) project, package/module layout, Postgres connection (local + Supabase via config), migration tooling, logging, health endpoint, Dockerfile and CI build/test.", "doneWhen": "Service boots locally against Postgres with an empty migration, exposes a health endpoint, and CI builds and tests it.", "dependsOn": [], "wave": 1, "unlocks": ["be-common"], "file": "chunks/02-be-scaffolding.md"}, {"id": "mob-scaffolding", "title": "Mobile scaffolding & architecture", "area": "mobile", "size": "M", "summary": "Compose Multiplatform project for Android and iOS, isolated feature module structure, base architecture (MVI, DI), navigation shell, app-wide utilities (result/error types, UiText, dispatchers, logging), a core domain module (Board, Column, Card, Label, User, text-length counting and field limits) and CI build.", "doneWhen": "App launches on Android and iOS with a placeholder screen and navigation shell; CI builds both targets.", "dependsOn": [], "wave": 1, "unlocks": ["mob-design-system", "mob-api-client"], "file": "chunks/03-mob-scaffolding.md"}, {"id": "web-scaffolding", "title": "Web scaffolding & architecture", "area": "web", "size": "M", "summary": "React + TypeScript project, build tooling, isolated feature folder structure, routing, data-fetching setup, app-wide utilities (result/error types, logging), core domain models (Board, Column, Card, Label, User, text-length counting and field limits), responsive app shell, lint/test and CI.", "doneWhen": "App builds and runs with a responsive shell and routing; CI lints, tests and produces a static build.", "dependsOn": [], "wave": 1, "unlocks": ["web-design-system", "web-api-client"], "file": "chunks/04-web-scaffolding.md"}, {"id": "be-common", "title": "Backend common utilities", "area": "backend", "size": "M", "summary": "Cross-cutting backend foundation: security filter chain with JWT verification and current-user principal, users table, global error handling per the shared error model, request validation, SpringDoc with an exported OpenAPI spec, and test helpers for authenticated requests.", "doneWhen": "A sample protected endpoint rejects missing/invalid tokens, returns errors in the shared model, and appears in the exported OpenAPI spec; tests can call it as a given user.", "dependsOn": ["be-scaffolding", "api-contract"], "wave": 2, "unlocks": ["be-auth", "be-boards", "be-labels", "mob-api-client", "web-api-client"], "file": "chunks/05-be-common.md"}, {"id": "mob-design-system", "title": "Mobile design system", "area": "mobile", "size": "M", "summary": "Theme, tokens (colors, typography, spacing, light/dark), base components incl. label chips, and adaptive layout helpers for phone and tablet.", "doneWhen": "Theme and base components exist with previews and are used by a sample screen on both platforms.", "dependsOn": ["mob-scaffolding"], "wave": 2, "unlocks": ["mob-auth-ui", "mob-board-list-ui", "mob-board-view-ui", "mob-card-detail-ui", "mob-labels-ui", "mob-import-export-ui"], "file": "chunks/06-mob-design-system.md"}, {"id": "web-design-system", "title": "Web design system", "area": "web", "size": "M", "summary": "Tokens and responsive base components (buttons, inputs, dialogs, menus, label chips, layout primitives) for phone, tablet and desktop widths.", "doneWhen": "Base components exist, are previewable and render correctly from phone to desktop widths.", "dependsOn": ["web-scaffolding"], "wave": 2, "unlocks": ["web-auth-ui", "web-board-list-ui", "web-board-view-ui", "web-card-detail-ui", "web-labels-ui", "web-import-export-ui"], "file": "chunks/07-web-design-system.md"}, {"id": "be-auth", "title": "Backend authentication", "area": "backend", "size": "M", "summary": "Registration, login, refresh and logout: password hashing, issuing 15-minute JWT access tokens, 30-day refresh tokens with rotation and revocation.", "doneWhen": "Integration tests cover register, login, refresh, logout, duplicate email, wrong password and expired/revoked refresh tokens; endpoints appear in the OpenAPI spec.", "dependsOn": ["be-common"], "wave": 3, "unlocks": ["mob-auth-connect", "web-auth-connect"], "file": "chunks/08-be-auth.md"}, {"id": "be-boards", "title": "Backend boards & columns", "area": "backend", "size": "M", "summary": "Per-user boards and their columns with CRUD, board keys, column ordering and ownership scoping.", "doneWhen": "Integration tests cover board and column CRUD, column moves, key rules and ownership isolation per the shared specs.", "dependsOn": ["be-common"], "wave": 3, "unlocks": ["be-cards", "mob-boards-connect", "web-boards-connect"], "file": "chunks/09-be-boards.md"}, {"id": "be-labels", "title": "Backend labels", "area": "backend", "size": "S", "summary": "User-defined labels with CRUD, case-insensitive unique names and palette colors.", "doneWhen": "Integration tests cover label CRUD, name uniqueness, palette validation and ownership isolation.", "dependsOn": ["be-common"], "wave": 3, "unlocks": ["be-cards", "mob-labels-connect", "web-labels-connect"], "file": "chunks/10-be-labels.md"}, {"id": "mob-api-client", "title": "Mobile API client foundation", "area": "mobile", "size": "M", "summary": "Code generation from the backend's exported OpenAPI spec, Ktor client configuration, mapping of the shared error model into the app's result/error types, and base URL per build environment.", "doneWhen": "Generated client code builds for Android and iOS and a call to the sample protected endpoint maps success and error responses correctly.", "dependsOn": ["mob-scaffolding", "be-common"], "wave": 3, "unlocks": ["mob-auth-connect"], "file": "chunks/11-mob-api-client.md"}, {"id": "mob-auth-ui", "title": "Mobile auth UI", "area": "mobile", "size": "S", "summary": "Register and login screens with ViewModels, form validation per the shared specs, and the auth repository interface; tested with test doubles.", "doneWhen": "Register and login screens show every state on Android and iOS, phone and tablet; ViewModel tests pass against test doubles.", "dependsOn": ["mob-design-system"], "wave": 3, "unlocks": ["mob-auth-connect"], "file": "chunks/12-mob-auth-ui.md"}, {"id": "mob-board-list-ui", "title": "Mobile board list UI", "area": "mobile", "size": "S", "summary": "Board overview with create, rename and delete, loading/empty/error states, intentional refresh, and the boards repository interface.", "doneWhen": "Board list shows every state on Android and iOS, phone and tablet; ViewModel tests pass against test doubles.", "dependsOn": ["mob-design-system"], "wave": 3, "unlocks": ["mob-boards-connect"], "file": "chunks/13-mob-board-list-ui.md"}, {"id": "mob-board-view-ui", "title": "Mobile board view UI", "area": "mobile", "size": "M", "summary": "Board screen with columns and card tiles, layouts per screen size, column create/rename/delete, column move buttons and intentional refresh.", "doneWhen": "A sample board renders correctly on Android and iOS, phone and tablet; column actions work in ViewModel tests against test doubles.", "dependsOn": ["mob-design-system"], "wave": 3, "unlocks": ["mob-card-dnd", "mob-search-filter", "mob-boards-connect"], "file": "chunks/14-mob-board-view-ui.md"}, {"id": "mob-card-detail-ui", "title": "Mobile card detail UI", "area": "mobile", "size": "M", "summary": "Card create, view, edit and delete with adaptive presentation (sheet on narrow screens, dialog/side panel on wide ones) and the cards repository interface.", "doneWhen": "Card detail shows every state on Android and iOS, phone and tablet; ViewModel tests pass against test doubles.", "dependsOn": ["mob-design-system"], "wave": 3, "unlocks": ["mob-cards-connect"], "file": "chunks/15-mob-card-detail-ui.md"}, {"id": "mob-import-export-ui", "title": "Mobile import/export UI & file handling", "area": "mobile", "size": "M", "summary": "Export and import actions with blocking progress and error states, plus platform file access (share sheet / save, file picker) on Android and iOS.", "doneWhen": "A JSON file can be picked and saved/shared on both platforms, and progress/error states show correctly; ViewModel tests pass against test doubles.", "dependsOn": ["mob-design-system"], "wave": 3, "unlocks": ["mob-import-export-connect"], "file": "chunks/16-mob-import-export-ui.md"}, {"id": "mob-labels-ui", "title": "Mobile labels UI", "area": "mobile", "size": "M", "summary": "Label management (create, edit, delete with palette colors) and a reusable label picker for cards, plus the labels repository interface.", "doneWhen": "Label management and picker show every state on Android and iOS, phone and tablet; ViewModel tests pass against test doubles.", "dependsOn": ["mob-design-system"], "wave": 3, "unlocks": ["mob-search-filter", "mob-labels-connect"], "file": "chunks/17-mob-labels-ui.md"}, {"id": "web-api-client", "title": "Web API client foundation", "area": "web", "size": "S", "summary": "Code generation from the backend's exported OpenAPI spec, HTTP client configuration, mapping of the shared error model, and base URL per environment (dev proxy to the local backend).", "doneWhen": "Generated client code type-checks and a call to the sample protected endpoint maps success and error responses correctly.", "dependsOn": ["web-scaffolding", "be-common"], "wave": 3, "unlocks": ["web-auth-connect"], "file": "chunks/18-web-api-client.md"}, {"id": "web-auth-ui", "title": "Web auth UI", "area": "web", "size": "S", "summary": "Register and login screens with ViewModels, form validation per the shared specs, and the auth repository interface; tested with test doubles.", "doneWhen": "Register and login screens show every state from phone to desktop widths; ViewModel tests pass against test doubles.", "dependsOn": ["web-design-system"], "wave": 3, "unlocks": ["web-auth-connect"], "file": "chunks/19-web-auth-ui.md"}, {"id": "web-board-list-ui", "title": "Web board list UI", "area": "web", "size": "S", "summary": "Board overview with create, rename and delete, loading/empty/error states, intentional refresh, and the boards repository interface.", "doneWhen": "Board list shows every state from phone to desktop widths; ViewModel tests pass against test doubles.", "dependsOn": ["web-design-system"], "wave": 3, "unlocks": ["web-boards-connect"], "file": "chunks/20-web-board-list-ui.md"}, {"id": "web-board-view-ui", "title": "Web board view UI", "area": "web", "size": "M", "summary": "Board screen with columns and card tiles, layouts per screen size, column create/rename/delete, column move buttons and intentional refresh.", "doneWhen": "A sample board renders correctly from phone to desktop widths; column actions work in ViewModel tests against test doubles.", "dependsOn": ["web-design-system"], "wave": 3, "unlocks": ["web-card-dnd", "web-search-filter", "web-boards-connect"], "file": "chunks/21-web-board-view-ui.md"}, {"id": "web-card-detail-ui", "title": "Web card detail UI", "area": "web", "size": "M", "summary": "Card create, view, edit and delete with adaptive presentation (sheet on narrow screens, dialog/side panel on wide ones) and the cards repository interface.", "doneWhen": "Card detail shows every state from phone to desktop widths; ViewModel tests pass against test doubles.", "dependsOn": ["web-design-system"], "wave": 3, "unlocks": ["web-cards-connect"], "file": "chunks/22-web-card-detail-ui.md"}, {"id": "web-import-export-ui", "title": "Web import/export UI & file handling", "area": "web", "size": "S", "summary": "Export download and import upload actions with blocking progress and error states.", "doneWhen": "A JSON file can be picked and downloaded, and progress/error states show correctly; ViewModel/hook tests pass against test doubles.", "dependsOn": ["web-design-system"], "wave": 3, "unlocks": ["web-import-export-connect"], "file": "chunks/23-web-import-export-ui.md"}, {"id": "web-labels-ui", "title": "Web labels UI", "area": "web", "size": "M", "summary": "Label management (create, edit, delete with palette colors) and a reusable label picker for cards, plus the labels repository interface.", "doneWhen": "Label management and picker show every state from phone to desktop widths; ViewModel tests pass against test doubles.", "dependsOn": ["web-design-system"], "wave": 3, "unlocks": ["web-search-filter", "web-labels-connect"], "file": "chunks/24-web-labels-ui.md"}, {"id": "be-cards", "title": "Backend cards, ordering & card labels", "area": "backend", "size": "M", "summary": "Cards inside columns with CRUD, per-board numbering, moves within and across columns, and attaching/detaching labels; deleting a label removes it from cards.", "doneWhen": "Integration tests cover card CRUD, numbering, same- and cross-column moves with dense positions, label attach/detach and ownership isolation.", "dependsOn": ["be-boards", "be-labels"], "wave": 4, "unlocks": ["be-import-export", "mob-cards-connect", "web-cards-connect"], "file": "chunks/25-be-cards.md"}, {"id": "mob-auth-connect", "title": "Mobile auth connect", "area": "mobile", "size": "M", "summary": "Real auth data source on the generated client, secure token storage, authenticated HTTP pipeline with refresh-on-expiry, logout, and session-gated navigation.", "doneWhen": "Register, login, auto-refresh and logout work against the local backend.", "dependsOn": ["mob-auth-ui", "mob-api-client", "be-auth"], "wave": 4, "unlocks": ["mob-boards-connect", "mob-labels-connect"], "file": "chunks/26-mob-auth-connect.md"}, {"id": "mob-card-dnd", "title": "Mobile card drag & drop", "area": "mobile", "size": "M", "summary": "Drag & drop of cards within and across columns with auto-scroll and drop indicators, emitting moves through the cards repository interface with rollback on failure.", "doneWhen": "Cards can be dragged within and across columns on Android and iOS, phone and tablet; failed moves roll back in tests.", "dependsOn": ["mob-board-view-ui"], "wave": 4, "unlocks": ["mob-cards-connect"], "file": "chunks/27-mob-card-dnd.md"}, {"id": "mob-search-filter", "title": "Mobile board search & filter", "area": "mobile", "size": "S", "summary": "Client-side text search and label filter over the cards of the open board.", "doneWhen": "Search and label filters narrow the visible cards of the open board without backend calls.", "dependsOn": ["mob-board-view-ui", "mob-labels-ui"], "wave": 4, "unlocks": ["infra-vps"], "file": "chunks/28-mob-search-filter.md"}, {"id": "web-auth-connect", "title": "Web auth connect", "area": "web", "size": "M", "summary": "Real auth data source on the generated client, secure token storage, authenticated HTTP pipeline with refresh-on-expiry, logout, and session-gated navigation.", "doneWhen": "Register, login, auto-refresh and logout work against the local backend.", "dependsOn": ["web-auth-ui", "web-api-client", "be-auth"], "wave": 4, "unlocks": ["web-boards-connect", "web-labels-connect"], "file": "chunks/29-web-auth-connect.md"}, {"id": "web-card-dnd", "title": "Web card drag & drop", "area": "web", "size": "M", "summary": "Drag & drop of cards within and across columns with auto-scroll and drop indicators, emitting moves through the cards repository interface with rollback on failure.", "doneWhen": "Cards can be dragged within and across columns from phone to desktop widths; failed moves roll back in tests.", "dependsOn": ["web-board-view-ui"], "wave": 4, "unlocks": ["web-cards-connect"], "file": "chunks/30-web-card-dnd.md"}, {"id": "web-search-filter", "title": "Web board search & filter", "area": "web", "size": "S", "summary": "Client-side text search and label filter over the cards of the open board.", "doneWhen": "Search and label filters narrow the visible cards of the open board without backend calls.", "dependsOn": ["web-board-view-ui", "web-labels-ui"], "wave": 4, "unlocks": ["infra-vps"], "file": "chunks/31-web-search-filter.md"}, {"id": "be-import-export", "title": "Backend board import/export", "area": "backend", "size": "M", "summary": "Blocking download of a complete board as JSON and blocking upload that validates the file and recreates the board for the current user.", "doneWhen": "Round-trip test: an exported board imported into another account is equivalent; invalid files are rejected with shared-model errors; import is atomic.", "dependsOn": ["be-cards"], "wave": 5, "unlocks": ["mob-import-export-connect", "web-import-export-connect"], "file": "chunks/32-be-import-export.md"}, {"id": "mob-boards-connect", "title": "Mobile boards connect", "area": "mobile", "size": "M", "summary": "Real boards/columns data sources and mapping; board list and board view wired to the backend and to each other in navigation.", "doneWhen": "Board and column flows work against the local backend.", "dependsOn": ["mob-auth-connect", "mob-board-list-ui", "mob-board-view-ui", "be-boards"], "wave": 5, "unlocks": ["mob-cards-connect", "mob-import-export-connect"], "file": "chunks/33-mob-boards-connect.md"}, {"id": "mob-labels-connect", "title": "Mobile labels connect", "area": "mobile", "size": "S", "summary": "Real labels data source and mapping; label management wired into navigation.", "doneWhen": "Label management works against the local backend.", "dependsOn": ["mob-auth-connect", "mob-labels-ui", "be-labels"], "wave": 5, "unlocks": ["mob-cards-connect"], "file": "chunks/34-mob-labels-connect.md"}, {"id": "web-boards-connect", "title": "Web boards connect", "area": "web", "size": "M", "summary": "Real boards/columns data sources and mapping; board list and board view wired to the backend and to each other in navigation.", "doneWhen": "Board and column flows work against the local backend.", "dependsOn": ["web-auth-connect", "web-board-list-ui", "web-board-view-ui", "be-boards"], "wave": 5, "unlocks": ["web-cards-connect", "web-import-export-connect"], "file": "chunks/35-web-boards-connect.md"}, {"id": "web-labels-connect", "title": "Web labels connect", "area": "web", "size": "S", "summary": "Real labels data source and mapping; label management wired into navigation.", "doneWhen": "Label management works against the local backend.", "dependsOn": ["web-auth-connect", "web-labels-ui", "be-labels"], "wave": 5, "unlocks": ["web-cards-connect"], "file": "chunks/36-web-labels-connect.md"}, {"id": "mob-cards-connect", "title": "Mobile cards connect", "area": "mobile", "size": "M", "summary": "Real cards data source; card detail hosted in the board view, drag & drop moves persisted, labels attached via the picker.", "doneWhen": "Card CRUD, drag & drop moves and label attach work against the local backend.", "dependsOn": ["mob-boards-connect", "mob-labels-connect", "mob-card-detail-ui", "mob-card-dnd", "be-cards"], "wave": 6, "unlocks": ["infra-vps"], "file": "chunks/37-mob-cards-connect.md"}, {"id": "mob-import-export-connect", "title": "Mobile import/export connect", "area": "mobile", "size": "S", "summary": "Real import/export calls wired to the file handling, hosted in the board list.", "doneWhen": "Exporting a board and importing the file works against the local backend.", "dependsOn": ["mob-boards-connect", "mob-import-export-ui", "be-import-export"], "wave": 6, "unlocks": ["infra-vps"], "file": "chunks/38-mob-import-export-connect.md"}, {"id": "web-cards-connect", "title": "Web cards connect", "area": "web", "size": "M", "summary": "Real cards data source; card detail hosted in the board view, drag & drop moves persisted, labels attached via the picker.", "doneWhen": "Card CRUD, drag & drop moves and label attach work against the local backend.", "dependsOn": ["web-boards-connect", "web-labels-connect", "web-card-detail-ui", "web-card-dnd", "be-cards"], "wave": 6, "unlocks": ["infra-vps"], "file": "chunks/39-web-cards-connect.md"}, {"id": "web-import-export-connect", "title": "Web import/export connect", "area": "web", "size": "S", "summary": "Real import/export calls wired to the file handling, hosted in the board list.", "doneWhen": "Exporting a board and importing the file works against the local backend.", "dependsOn": ["web-boards-connect", "web-import-export-ui", "be-import-export"], "wave": 6, "unlocks": ["infra-vps"], "file": "chunks/40-web-import-export-connect.md"}, {"id": "infra-vps", "title": "VPS infrastructure & deployment", "area": "infra", "size": "M", "summary": "Provision the production VPS: container runtime, reverse proxy with TLS serving the web build and the API, secrets, Supabase Postgres connection, backups/monitoring basics, CD for backend and web, and a production smoke test of both clients.", "doneWhen": "A push to main deploys backend and web over HTTPS, and all v1 flows pass a smoke test on web and on Android/iOS against production.", "dependsOn": ["mob-cards-connect", "mob-import-export-connect", "mob-search-filter", "web-cards-connect", "web-import-export-connect", "web-search-filter"], "wave": 7, "unlocks": [], "file": "chunks/41-infra-vps.md"}]};
+// Area colors. Orange is reserved for the "unlocks" / critical-path highlight.
+const PALETTE = ["#2f6fdb", "#1f9d6b", "#8b5cf6", "#c2255c", "#0b8ea6", "#b8860b", "#5c7cfa", "#2b8a3e", "#7048e8", "#a61e4d", "#868e96", "#3d5a80"];
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+const areaColor = {}, areaName = {};
+DATA.areas.forEach((a, i) => { areaColor[a.id] = a.color || PALETTE[i % PALETTE.length]; areaName[a.id] = a.name; });
+const byId = Object.fromEntries(DATA.chunks.map((c) => [c.id, c]));
+const waves = Math.max(...DATA.chunks.map((c) => c.wave));
+const crit = new Set(DATA.criticalPath);
+const critEdges = new Set(DATA.criticalPath.slice(1).map((id, i) => DATA.criticalPath[i] + ">" + id));
+
+document.title = (DATA.project.name || "Project") + " · Breakdown";
+$("title").textContent = (DATA.project.name || "Project") + " — Breakdown";
+$("summary").textContent = DATA.project.summary || "";
+const cols = [];
+for (let w = 1; w <= waves; w++) cols.push(DATA.chunks.filter((c) => c.wave === w));
+const maxPar = Math.max(...cols.map((c) => c.length));
+$("stats").innerHTML = [[DATA.chunks.length, "Chunks"], [waves, "Waves"], [cols[0].length, "Start in parallel"], [maxPar, "Max parallel"]]
+  .map(([n, l]) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`).join("");
+$("legend").innerHTML = DATA.areas.map((a) => `<span><i style="background:${areaColor[a.id]}"></i>${esc(a.name)}</span>`).join("");
+
+// Order nodes within each wave to reduce edge crossings (barycenter heuristic).
+const areaIdx = Object.fromEntries(DATA.areas.map((a, i) => [a.id, i]));
+cols.forEach((col) => col.sort((a, b) => areaIdx[a.area] - areaIdx[b.area] || a.id.localeCompare(b.id)));
+const pos = {};
+const index = () => cols.forEach((col) => col.forEach((c, i) => (pos[c.id] = i / Math.max(1, col.length - 1))));
+const bary = (c, ids) => (ids.length ? ids.reduce((s, id) => s + pos[id], 0) / ids.length : pos[c.id]);
+index();
+for (let pass = 0; pass < 4; pass++) {
+  for (let w = 1; w < cols.length; w++) { cols[w].sort((a, b) => bary(a, a.dependsOn) - bary(b, b.dependsOn) || areaIdx[a.area] - areaIdx[b.area]); index(); }
+  for (let w = cols.length - 2; w >= 0; w--) { cols[w].sort((a, b) => bary(a, a.unlocks) - bary(b, b.unlocks) || areaIdx[a.area] - areaIdx[b.area]); index(); }
+}
+
+const canvas = $("canvas"), svg = $("edges");
+const nodes = {};
+cols.forEach((col, i) => {
+  const el = document.createElement("div");
+  el.className = "col";
+  el.innerHTML = `<h2>Wave ${i + 1} <em>${col.length} parallel</em></h2>`;
+  col.forEach((c) => {
+    const b = document.createElement("button");
+    b.className = "node";
+    b.style.setProperty("--c", areaColor[c.area]);
+    b.innerHTML = `<div class="t">${esc(c.title)}</div><div class="m"><code>${esc(c.id)}</code><span class="size">${esc(c.size)}</span></div>`;
+    b.onclick = (e) => { e.stopPropagation(); select(selected === c.id ? null : c.id); };
+    nodes[c.id] = b;
+    el.appendChild(b);
+  });
+  canvas.appendChild(el);
+});
+
+const edges = [];
+DATA.chunks.forEach((c) => c.dependsOn.forEach((d) => edges.push({ from: d, to: c.id })));
+svg.innerHTML = `<defs>
+  <marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--edge)"/></marker>
+  <marker id="ah-hi" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--edge-hi)"/></marker>
+  <marker id="ah-acc" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--accent)"/></marker>
+</defs>` + edges.map((e) => `<path class="e" data-k="${esc(e.from + ">" + e.to)}" marker-end="url(#ah)"/>`).join("");
+const paths = [...svg.querySelectorAll("path.e")];
+
+function layoutEdges() {
+  const base = canvas.getBoundingClientRect();
+  svg.setAttribute("width", canvas.scrollWidth);
+  svg.setAttribute("height", canvas.scrollHeight);
+  paths.forEach((p, i) => {
+    const a = nodes[edges[i].from].getBoundingClientRect(), b = nodes[edges[i].to].getBoundingClientRect();
+    const x1 = a.right - base.left, y1 = a.top + a.height / 2 - base.top;
+    const x2 = b.left - base.left - 2, y2 = b.top + b.height / 2 - base.top;
+    const dx = Math.max(30, (x2 - x1) * 0.45);
+    p.setAttribute("d", `M${x1},${y1} C${x1 + dx},${y1} ${x2 - dx},${y2} ${x2},${y2}`);
+  });
+}
+
+function closure(id, key) {
+  const out = new Set(), stack = [...byId[id][key]];
+  while (stack.length) { const n = stack.pop(); if (!out.has(n)) { out.add(n); stack.push(...byId[n][key]); } }
+  return out;
+}
+
+let selected = null;
+function select(id) {
+  selected = id;
+  canvas.classList.toggle("dim", !!id);
+  Object.values(nodes).forEach((n) => n.classList.remove("sel", "dep", "dep2", "unl", "unl2"));
+  paths.forEach((p) => { p.classList.remove("up", "down"); p.setAttribute("marker-end", markerFor(p)); });
+  if (!id) { $("panel").innerHTML = `<p class="empty">Select a chunk to see what it depends on, what it unlocks, and its summary.</p>`; return; }
+  const c = byId[id], up = closure(id, "dependsOn"), down = closure(id, "unlocks");
+  nodes[id].classList.add("sel");
+  up.forEach((n) => nodes[n].classList.add(c.dependsOn.includes(n) ? "dep" : "dep2"));
+  down.forEach((n) => nodes[n].classList.add(c.unlocks.includes(n) ? "unl" : "unl2"));
+  const upSet = new Set([...up, id]), downSet = new Set([...down, id]);
+  paths.forEach((p, i) => {
+    const e = edges[i];
+    if (upSet.has(e.from) && upSet.has(e.to) && (up.has(e.from))) { p.classList.add("up"); p.setAttribute("marker-end", "url(#ah-hi)"); }
+    if (downSet.has(e.from) && downSet.has(e.to) && down.has(e.to)) { p.classList.add("down"); p.setAttribute("marker-end", "url(#ah-acc)"); }
+  });
+  renderPanel(c, up, down);
+}
+
+function markerFor(p) { return $("crit").checked && p.classList.contains("crit") ? "url(#ah-acc)" : "url(#ah)"; }
+
+function linkList(ids, direct) {
+  if (!ids.length) return `<div class="none">None</div>`;
+  return `<div class="links">${ids.map((n) => `<button data-go="${esc(n)}"><i style="background:${areaColor[byId[n].area]}"></i>${esc(byId[n].title)}</button>`).join("")}</div>`;
+}
+
+function renderPanel(c, up, down) {
+  $("panel").innerHTML = `
+    <span class="area"><i style="background:${areaColor[c.area]}"></i>${esc(areaName[c.area])}</span>
+    <h3>${esc(c.title)}</h3>
+    <dl>
+      <dt>ID</dt><dd><code>${esc(c.id)}</code></dd>
+      <dt>Size</dt><dd>${esc(c.size)}</dd>
+      <dt>Wave</dt><dd>${c.wave} of ${waves}</dd>
+      <dt>File</dt><dd><code>${esc(c.file)}</code></dd>
+    </dl>
+    ${c.summary ? `<h4>Summary</h4><p>${esc(c.summary)}</p>` : ""}
+    ${c.doneWhen ? `<h4>Done when</h4><p>${esc(c.doneWhen)}</p>` : ""}
+    <h4>Depends on (${c.dependsOn.length}${up.size > c.dependsOn.length ? `, ${up.size} incl. indirect` : ""})</h4>
+    ${linkList(c.dependsOn)}
+    <h4>Unlocks (${c.unlocks.length}${down.size > c.unlocks.length ? `, ${down.size} incl. indirect` : ""})</h4>
+    ${linkList(c.unlocks)}
+    <div class="legend-key"><span style="--k:var(--edge-hi)">Path from its dependencies</span><span style="--k:var(--accent)">Path to what it unlocks</span></div>`;
+  $("panel").querySelectorAll("[data-go]").forEach((b) => (b.onclick = () => { select(b.dataset.go); nodes[b.dataset.go].scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" }); }));
+}
+
+paths.forEach((p, i) => { if (critEdges.has(edges[i].from + ">" + edges[i].to)) p.classList.add("crit-cand"); });
+$("crit").onchange = () => {
+  const on = $("crit").checked;
+  Object.entries(nodes).forEach(([id, n]) => n.classList.toggle("crit", on && crit.has(id)));
+  paths.forEach((p) => { p.classList.toggle("crit", on && p.classList.contains("crit-cand")); if (!p.classList.contains("up") && !p.classList.contains("down")) p.setAttribute("marker-end", markerFor(p)); });
+};
+$("scroller").onclick = () => select(null);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") select(null); });
+new ResizeObserver(layoutEdges).observe(canvas);
+window.addEventListener("load", layoutEdges);
+layoutEdges();
+</script>
+</body>
+</html>
