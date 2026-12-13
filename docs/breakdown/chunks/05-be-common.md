@@ -10,12 +10,12 @@
 | Unlocks | `be-auth`, `be-boards`, `be-labels`, `mob-api-client`, `web-api-client` |
 
 ## Goal
-Cross-cutting backend foundation: security filter chain with JWT verification and current-user principal, users table, global error handling per the shared error model, request validation, SpringDoc with an exported OpenAPI spec, and test helpers for authenticated requests.
+Cross-cutting backend foundation: security filter chain with JWT verification and current-user principal, global error handling per the shared error model, request validation, SpringDoc with an exported OpenAPI spec, and test helpers for authenticated requests. The users table belongs to the existing `:user` module and its `user_service` schema.
 
 ## In scope
 - Security filter chain: JWT access-token verification, public vs. protected routes
 - Current-user principal available to every controller
-- Users table per `domain-user` (identity, email, password hash, timestamps)
+- Users table per `domain-user` (identity, email, password hash, timestamps), implemented and persisted by `:user` in `user_service`
 - Global error handling producing the shared error model
 - Request validation incl. `text-length` counting and field limits
 - SpringDoc setup and an exported OpenAPI spec file the clients generate from
@@ -43,7 +43,7 @@ Cross-cutting backend foundation: security filter chain with JWT verification an
 ## Decisions from the breakdown
 - The wire contract is code-first: the backend generates the OpenAPI spec with SpringDoc, clients generate code from it. Behavioral rules come from the shared specs in this repo.
 - Custom JWT auth: 15-minute access tokens, 30-day refresh tokens (user decision). Supabase Auth is not used.
-- Owns the users table and JWT verification so auth, boards and labels can be built in parallel (user decision).
+- `:user` owns the users table and its migrations in `user_service`; `be-common` provides JWT verification and the current-user principal so auth, boards and labels can be built in parallel.
 
 ## Open questions for the deep-dive session
 - JWT signing (HS256 secret vs. RS256 key pair) — verification here, issuing in `be-auth`

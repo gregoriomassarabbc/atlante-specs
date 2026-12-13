@@ -10,13 +10,17 @@
 | Unlocks | `be-common` |
 
 ## Goal
-Spring Boot (Kotlin) project, package/module layout, Postgres connection (local + Supabase via config), migration tooling, logging, health endpoint, Dockerfile and CI build/test.
+Spring Boot (Kotlin) modular monolith with the agreed modules, profile-specific Postgres schema handling, logging, health endpoint, Dockerfile, and CI build/test.
 
 ## In scope
 - Kotlin Spring Boot project and build setup
-- Package/module structure and layering conventions
-- Postgres: local (Docker) for development, Supabase for production via config
-- Migration tooling with an initial empty migration
+- Gradle modules `:app`, `:common`, `:user` and `:board`; boards, columns, cards, labels, and import/export live in `:board`
+- Postgres connection through `DB_URL`, `DB_USERNAME` and `DB_PASSWORD`; dev uses the Supabase dev branch through its session pooler on port 5432
+- Local Postgres is also supported by setting `DB_*`; no compose file or extra local profile is required
+- Dev schema uses Hibernate `ddl-auto: update` with Flyway disabled; existing data is retained
+- Prod schema uses Flyway with Hibernate `ddl-auto: validate`; a baseline migration from the initial entities is required before the first production deploy
+- Schema ownership is split between `:user` (`user_service`) and `:board` (`board_service`)
+- Postgres 17 Testcontainers tests use Hibernate `create-drop` and Flyway disabled until the baseline migration exists
 - Logging, health endpoint
 - Dockerfile
 - CI: build + tests incl. DB-backed integration tests
@@ -39,11 +43,9 @@ Spring Boot (Kotlin) project, package/module layout, Postgres connection (local 
 
 ## Decisions from the breakdown
 - Kotlin + Spring Boot (user decision).
-- PostgreSQL on Supabase, used purely as a database.
+- PostgreSQL on Supabase, used purely as a database; the backend uses the dev branch through its session pooler on port 5432.
+- The backend modules are `:app`, `:common`, `:user` and `:board`; labels and transfer/import-export behavior do not get separate Gradle modules.
+- Dev uses Hibernate schema update with Flyway off. Production uses Flyway and `validate`, with a baseline migration required before the first deploy.
+- A local Postgres can be selected through `DB_*` configuration without an additional profile or compose setup.
 
-## Open questions for the deep-dive session
-- Single module vs. multi-module Gradle build
-- Persistence approach (JPA, Spring Data JDBC, jOOQ, Exposed)
-- Flyway vs. Liquibase
-- Testcontainers for integration tests?
-- CI provider
+The open questions about module count, persistence, migration handling, test database, and CI provider are settled by these decisions.

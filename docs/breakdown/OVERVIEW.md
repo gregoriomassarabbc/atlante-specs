@@ -33,15 +33,15 @@ Atlante is a Kanban app: each user creates private boards made of columns, and e
 ## Existing foundations
 - Shared specs in this repo (`openspec/specs/`): `text-length`, `domain-user`, `domain-board`, `domain-column`, `domain-card`, `domain-label`, `domain-ordering`.
 - Design exploration in `docs/design/`.
-- No application code yet.
+- The backend scaffold is implemented in its separate repository; product features are not implemented yet.
 
 ## Structural approach
 - Behavioral shared specs come first. The wire contract is code-first: each backend feature chunk ships its endpoints in the SpringDoc-generated OpenAPI spec, and clients generate code from it.
 - No fake API layers. Clients build their UI per feature in isolated modules first (screens, ViewModels, repository interfaces on shared domain models, tested with test doubles), then connect each feature once its backend chunk is done.
-- `be-common` owns the users table, JWT verification and the current-user principal, so `be-auth`, `be-boards` and `be-labels` run in parallel.
+- The `:user` module owns the users table in `user_service`; `be-common` provides JWT verification and the current-user principal, so `be-auth`, `be-boards` and `be-labels` run in parallel.
 - Client scaffolding owns app-wide utilities and the core domain models, so parallel UI chunks don't define shared models twice.
 - Every client connect chunk after auth depends on that client's `*-auth-connect`, because protected endpoints need a real session.
-- Development and connect chunks run against a local backend and local Postgres. `infra-vps` is deliberately last and includes the production smoke test of both clients.
+- Backend development uses the Supabase dev branch through its session pooler on port 5432; a local Postgres can instead be selected by setting `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD`, without a compose file or extra profile. `infra-vps` handles the production connection and is deliberately last, with the production smoke test of both clients.
 - CI lives in each codebase's scaffolding chunk; CD lives in `infra-vps`.
 - No offline cache and no real-time sync on any client.
 
