@@ -1,6 +1,6 @@
 {
   "project": {
-    "name": "At",
+    "name": "Atlante",
     "summary": "Kanban app (boards, columns, cards, labels) with a Kotlin Spring Boot backend, a Compose Multiplatform app for Android and iOS, and a responsive React web app."
   },
   "areas": [
